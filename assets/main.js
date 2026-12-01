@@ -28,6 +28,9 @@
 
   var FREE_SHIPPING_THRESHOLD = 1500000;
   var BASE_SHIPPING_COST = 85000;
+  // Public storefront APIs are hosted on the dedicated Node.js subdomain.
+  var STORE_API_BASE = 'https://api.golabatoonshopweb.ir';
+  var STORE_API_CONNECTED = false;
   var PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 
   var ANNOUNCEMENTS = [
@@ -452,6 +455,163 @@
       season: 'تابستان',
     },
   ];
+
+  // =========================================================================
+  // Live catalog connection: admin-managed products are loaded from the API.
+  // Existing local products remain as a graceful fallback if the API is offline.
+  // =========================================================================
+  function getCategoryForApiProduct(categoryName) {
+    var label = String(categoryName || '').trim();
+    var found = CATEGORIES.find(function (category) {
+      return category.title === label || category.shortTitle === label;
+    });
+    return found || null;
+  }
+
+  function addRemoteCategories(remoteCategories) {
+    if (!Array.isArray(remoteCategories)) return;
+    remoteCategories.forEach(function (remoteCategory) {
+      var name = String(remoteCategory && remoteCategory.name || '').trim();
+      if (!name || getCategoryForApiProduct(name)) return;
+      var rawSlug = String(remoteCategory.slug || name)
+        .toLowerCase()
+        .replace(/[^a-z0-9\u0600-\u06FF]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+      var slug = rawSlug || ('category-' + (CATEGORIES.length + 1));
+      if (CATEGORIES.some(function (category) { return category.slug === slug; })) {
+        slug = slug + '-' + (CATEGORIES.length + 1);
+      }
+      CATEGORIES.push({
+        slug: slug,
+        title: name,
+        shortTitle: name,
+        description: String(remoteCategory.description || 'محصولات منتخب گلابتون شاپ'),
+        image: IMAGE_ASSETS.localFoods,
+        seasonTag: 'منتخب گلابتون',
+      });
+    });
+  }
+
+  function safeRemoteProductImage(value, fallbackImage) {
+    if (typeof value !== 'string' || !value.trim()) return fallbackImage;
+    var imageUrl = value.trim();
+    if (/^https:\/\//i.test(imageUrl)) return imageUrl;
+    // Vite source paths are not public URLs; use the matching local category photo.
+    if (imageUrl.indexOf('/src/') === 0 || imageUrl.indexOf('/public/') === 0) return fallbackImage;
+    // Assets emitted by the Node/Vite app are served from the API subdomain.
+    if (imageUrl.indexOf('/assets/') === 0) return STORE_API_BASE + imageUrl;
+    // Relative assets already present in the static storefront remain local.
+    if (imageUrl.indexOf('./assets/images/') === 0) return imageUrl;
+    if (imageUrl.indexOf('/assets/images/') === 0) return window.location.origin + imageUrl;
+    // Do not load insecure HTTP images on the HTTPS storefront.
+    if (/^http:\/\//i.test(imageUrl)) return fallbackImage;
+    return fallbackImage;
+  }
+
+  function mapApiProductToStorefront(product) {
+    var category = getCategoryForApiProduct(product.category);
+    var categorySlug = category ? category.slug : 'local-foods';
+    var categoryLabel = String(product.category || (category && category.title) || 'خوراکی‌های محلی');
+    var fallbackImage = category ? category.image : IMAGE_ASSETS.localFoods;
+    var image = safeRemoteProductImage(product.image, fallbackImage);
+    var gallery = Array.isArray(product.gallery)
+      ? product.gallery.map(function (item) { return safeRemoteProductImage(item, fallbackImage); }).filter(Boolean)
+      : [];
+    if (!gallery.length) gallery = [image];
+    if (gallery.indexOf(image) === -1) gallery.unshift(image);
+
+    var rawIngredients = String(product.ingredients || '').trim();
+    var ingredients = rawIngredients
+      ? rawIngredients.split(/[,،;؛\n]+/).map(function (item) { return item.trim(); }).filter(Boolean)
+      : ['ترکیبات در پنل مدیریت ثبت نشده است.'];
+    var specifications = [];
+    if (product.weightOrVolume) specifications.push({ label: 'وزن یا حجم', value: String(product.weightOrVolume) });
+    if (product.origin) specifications.push({ label: 'خاستگاه تولید', value: String(product.origin) });
+    if (product.packagingInfo) specifications.push({ label: 'بسته‌بندی', value: String(product.packagingInfo) });
+    if (!specifications.length) specifications.push({ label: 'مشخصات', value: 'در پنل مدیریت ثبت نشده است.' });
+
+    var basePrice = Number(product.price) || 0;
+    var salePrice = Number(product.discountPrice);
+    var displayPrice = salePrice > 0 && salePrice < basePrice ? salePrice : basePrice;
+    var stock = Number(product.stock) || 0;
+
+    return {
+      id: String(product.id),
+      slug: String(product.slug || product.id),
+      name: String(product.title || 'محصول گلابتون'),
+      category: categorySlug,
+      categoryLabel: categoryLabel,
+      price: displayPrice,
+      weight: String(product.weightOrVolume || 'وزن یا حجم ثبت نشده'),
+      inStock: stock > 0 && product.publicationStatus === 'منتشرشده',
+      badge: product.bestseller ? 'پرفروش' : product.featured ? 'پیشنهاد گلابتون' : '',
+      // Do not invent ratings or review counts when the admin API has no review data.
+      ratingPlaceholder: null,
+      reviewCountPlaceholder: null,
+      image: image,
+      gallery: gallery,
+      shortDescription: String(product.shortDescription || ''),
+      fullDescription: String(product.fullDescription || product.shortDescription || ''),
+      ingredients: ingredients,
+      specifications: specifications,
+      storageInstructions: String(product.storageCondition || 'شرایط نگهداری در پنل مدیریت ثبت نشده است.'),
+      packagingNote: String(product.packagingInfo || 'اطلاعات بسته‌بندی در پنل مدیریت ثبت نشده است.'),
+      variants: [],
+      popularityScore: Number(product.soldCount) || 0,
+      season: '',
+      isNew: false,
+      fromApi: true,
+    };
+  }
+
+  function loadStoreCatalogFromApi() {
+    return fetch(STORE_API_BASE + '/api/store/snapshot', {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    })
+      .then(function (response) {
+        if (!response.ok) throw new Error('دریافت محصولات از سرور انجام نشد.');
+        return response.json();
+      })
+      .then(function (snapshot) {
+        if (!snapshot || !Array.isArray(snapshot.products)) {
+          throw new Error('ساختار پاسخ محصولات از سرور معتبر نیست.');
+        }
+        addRemoteCategories(snapshot.categories);
+        var liveProducts = snapshot.products.filter(function (product) {
+          return product && product.isSample !== true && product.publicationStatus === 'منتشرشده';
+        }).map(mapApiProductToStorefront);
+        if (!liveProducts.length) {
+          console.warn('[Golabtoon] API is connected, but there are no published products yet.');
+          STORE_API_CONNECTED = true;
+          return;
+        }
+        PRODUCTS = liveProducts;
+        STORE_API_CONNECTED = true;
+        if (snapshot.settings) {
+          if (Number.isFinite(Number(snapshot.settings.freeShippingThreshold))) {
+            FREE_SHIPPING_THRESHOLD = Number(snapshot.settings.freeShippingThreshold);
+          }
+          if (Number.isFinite(Number(snapshot.settings.flatShippingFee))) {
+            BASE_SHIPPING_COST = Number(snapshot.settings.flatShippingFee);
+          }
+        }
+        state.shopMaxPrice = getShopPriceLimit();
+        if (!PRODUCTS.some(function (product) { return product.id === state.selectedProductId; })) {
+          state.selectedProductId = PRODUCTS[0].id;
+        }
+        state.recentlyViewedIds = state.recentlyViewedIds.filter(function (id) {
+          return PRODUCTS.some(function (product) { return product.id === id; });
+        });
+        if (!state.recentlyViewedIds.length) state.recentlyViewedIds = [PRODUCTS[0].id];
+        renderAll();
+        console.info('[Golabtoon] Live product catalog connected:', PRODUCTS.length);
+      })
+      .catch(function (error) {
+        console.warn('[Golabtoon] Could not load the live catalog; using the local fallback catalog.', error);
+      });
+  }
 
   var SEASONAL_ITEMS = [
     {
@@ -911,6 +1071,8 @@
       deliveryMethod: 'پست پیشتاز با بسته‌بندی ضدضربه',
       paymentMethod: 'پرداخت در محل (ویژه پیش‌نمایش)',
       errors: {},
+      submitting: false,
+      submitError: '',
       confirmedOrder: null,
     },
 
@@ -986,6 +1148,7 @@
     state.pdpTab = 'intro';
     state.pdpJustAdded = false;
     state.pdpReviewSaved = false;
+    state.pdpReviews = product.fromApi ? [] : SAMPLE_REVIEWS.slice();
     state.pdpVariantId =
       product.variants && product.variants.length
         ? product.variants[product.variants.length - 1].id
@@ -1018,6 +1181,8 @@
     if (page === 'checkout') {
       state.checkout.confirmedOrder = null;
       state.checkout.errors = {};
+      state.checkout.submitError = '';
+      state.checkout.submitting = false;
     }
 
     if (page === 'home') {
@@ -1098,6 +1263,9 @@
     var isJustAdded = state.justAddedCardId === product.id;
 
     var badgeHtml = '';
+    var ratingHtml = Number.isFinite(product.ratingPlaceholder)
+      ? '<span title="امتیاز نمونه قابل ویرایش" class="tabular-nums" style="display:inline-flex;align-items:center;gap:4px;color:#60412E;flex-shrink:0;"><span style="color:#D5A52E;display:inline-flex;">' + starSvg(12) + '</span><span>' + toPersianDigits(product.ratingPlaceholder) + '</span></span>'
+      : '';
     if (!product.inStock) {
       badgeHtml = '<span class="product-badge product-badge--dark">ناموجود موقت</span>';
     } else if (product.badge) {
@@ -1132,14 +1300,7 @@
       ' · ' +
       escapeHtml(product.weight) +
       '</span>' +
-      '<span title="امتیاز نمونه قابل ویرایش" class="tabular-nums" style="display:inline-flex;align-items:center;gap:4px;color:#60412E;flex-shrink:0;">' +
-      '<span style="color:#D5A52E;display:inline-flex;">' +
-      starSvg(12) +
-      '</span>' +
-      '<span>' +
-      toPersianDigits(product.ratingPlaceholder) +
-      '</span>' +
-      '</span>' +
+      ratingHtml +
       '</div>' +
       '<h3 class="product-card__title" data-action="select-product" data-id="' +
       product.id +
@@ -1926,7 +2087,16 @@
     });
   }
 
+  function getShopPriceLimit() {
+    var maxPrice = PRODUCTS.reduce(function (max, product) {
+      return Math.max(max, Number(product.price) || 0);
+    }, 0);
+    return Math.max(400000, Math.ceil(maxPrice / 50000) * 50000);
+  }
+
   function renderFilterControlsHtml() {
+    var priceLimit = getShopPriceLimit();
+    var priceStep = Math.max(5000, Math.round(priceLimit / 100));
     var catButtons =
       '<button type="button" class="chip-btn' +
       (state.activeCategory === 'all' ? ' is-active' : '') +
@@ -1965,11 +2135,15 @@
       formatToman(state.shopMaxPrice) +
       ' تومان</span>' +
       '</div>' +
-      '<input type="range" min="150000" max="400000" step="15000" value="' +
+      '<input type="range" min="0" max="' +
+      priceLimit +
+      '" step="' +
+      priceStep +
+      '" value="' +
       state.shopMaxPrice +
       '" data-shop-range="true" style="width:100%;accent-color:#173D30;cursor:pointer;" />' +
       '<div class="tabular-nums" style="display:flex;justify-content:space-between;font-size:11px;color:rgba(96,65,46,0.7);margin-top:0.25rem;">' +
-      '<span>۱۵۰٬۰۰۰</span><span>۴۰۰٬۰۰۰ تومان</span>' +
+      '<span>۰</span><span>' + formatToman(priceLimit) + ' تومان</span>' +
       '</div>' +
       '</div>' +
       '<div style="padding-top:1.25rem;border-top:1px solid rgba(213,165,46,0.3);">' +
@@ -2218,6 +2392,7 @@
           );
         })
         .join('');
+      if (!reviewsList) reviewsList = '<p style="font-size:0.875rem;color:#60412E;">هنوز دیدگاهی برای این محصول ثبت نشده است.</p>';
 
       tabContentHtml =
         '<div class="pdp-grid" style="gap:2rem;">' +
@@ -2437,7 +2612,7 @@
       return s + i.price * i.quantity;
     }, 0);
     var discountAmount =
-      state.discountCode.toUpperCase() === 'GOLAB10' ? Math.round(subtotal * 0.1) : 0;
+      !STORE_API_CONNECTED && state.discountCode.toUpperCase() === 'GOLAB10' ? Math.round(subtotal * 0.1) : 0;
     var shippingCost = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : BASE_SHIPPING_COST;
     var total = Math.max(0, subtotal - discountAmount + shippingCost);
     var totalQty = state.cart.reduce(function (s, i) {
@@ -2577,11 +2752,11 @@
         '<div style="width:4rem;height:4rem;border-radius:999px;background-color:#173D30;border:1px solid rgba(213,165,46,0.6);color:#D5A52E;display:flex;align-items:center;justify-content:center;">' +
         iconSvg('checkCircle', 32) +
         '</div>' +
-        '<h1 class="heading-emerald">پیش‌نویس سفارش آماده اتصال به درگاه پرداخت</h1>' +
-        '<p style="font-size:0.875rem;color:#60412E;">شناسه پیش‌نویس: <strong class="tabular-nums" style="color:#173D30;">' +
+        '<h1 class="heading-emerald">سفارش شما با موفقیت ثبت شد</h1>' +
+        '<p style="font-size:0.875rem;color:#60412E;">شماره سفارش: <strong class="tabular-nums" style="color:#173D30;">' +
         escapeHtml(ord.orderNumber) +
         '</strong></p>' +
-        '<p style="font-size:0.75rem;color:#B51F2A;line-height:1.75;max-width:32rem;">توجه: این محیط یک پیش‌نمایش رابط کاربری است و درگاه پرداخت بانکی یا سرور فروشگاه هنوز متصل نشده‌اند. هیچ پرداخت واقعی انجام نشده و این پیش‌نویس صرفاً برای بررسی جریان تسویه‌حساب در حافظه مرورگر ذخیره شده است.</p>' +
+        '<p style="font-size:0.75rem;color:#B51F2A;line-height:1.75;max-width:32rem;">سفارش در سامانه فروشگاه ثبت و به پنل مدیریت ارسال شد. پرداخت آنلاین هنوز به درگاه بانکی متصل نیست؛ وضعیت پرداخت در پنل مدیریت در انتظار پرداخت خواهد بود.</p>' +
         '<div style="width:100%;background-color:rgba(244,232,208,0.65);border-radius:1rem;padding:1.25rem;text-align:right;display:flex;flex-direction:column;gap:0.625rem;font-size:0.875rem;border:1px solid rgba(213,165,46,0.35);">' +
         '<div style="display:flex;justify-content:space-between;"><span style="color:#176D79;">تحویل‌گیرنده:</span><span style="font-weight:600;color:#173D30;">' +
         escapeHtml(ord.recipientName) +
@@ -2618,7 +2793,7 @@
       return s + i.price * i.quantity;
     }, 0);
     var discountAmount =
-      state.discountCode.toUpperCase() === 'GOLAB10' ? Math.round(subtotal * 0.1) : 0;
+      !STORE_API_CONNECTED && state.discountCode.toUpperCase() === 'GOLAB10' ? Math.round(subtotal * 0.1) : 0;
     var shippingCost = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : BASE_SHIPPING_COST;
     var total = Math.max(0, subtotal - discountAmount + shippingCost);
 
@@ -2776,7 +2951,8 @@
       '<span>مبلغ قابل پرداخت</span><span class="tabular-nums" style="font-size:1.25rem;">' +
       formatToman(total) +
       ' تومان</span></div></div>' +
-      '<button type="submit" class="btn-emerald" style="width:100%;padding-block:1rem;">ثبت و پرداخت سفارش</button>' +
+      (c.submitError ? '<p class="form-error" role="alert">' + escapeHtml(c.submitError) + '</p>' : '') +
+      '<button type="submit" class="btn-emerald" style="width:100%;padding-block:1rem;"' + (c.submitting ? ' disabled' : '') + '>' + (c.submitting ? 'در حال ثبت سفارش...' : 'ثبت سفارش') + '</button>' +
       '</aside></form></div></div>'
     );
   }
@@ -3785,11 +3961,32 @@
         state.newsletterError = 'لطفاً یک نشانی ایمیل معتبر وارد کنید.';
         state.newsletterEmail = email;
       } else {
-        state.newsletterError = '';
-        state.newsletterDone = true;
-        state.newsletterEmail = '';
+        state.newsletterError = 'در حال ثبت عضویت...';
+        state.newsletterEmail = email;
+        renderMain();
+        fetch(STORE_API_BASE + '/api/store/newsletter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ email: email }),
+        })
+          .then(function (response) {
+            return response.json().catch(function () { return {}; }).then(function (data) {
+              if (!response.ok) throw new Error(data.error || 'ثبت عضویت در خبرنامه انجام نشد.');
+              return data;
+            });
+          })
+          .then(function (data) {
+            state.newsletterError = '';
+            state.newsletterDone = true;
+            state.newsletterEmail = '';
+            renderMain();
+            if (data && data.message) showToast(data.message);
+          })
+          .catch(function (error) {
+            state.newsletterError = error.message || 'ارتباط با سرور برقرار نشد. دوباره تلاش کنید.';
+            renderMain();
+          });
       }
-      renderMain();
     } else if (form.id === 'pdp-review-form') {
       e.preventDefault();
       var authEl = document.getElementById('pdp-review-author');
@@ -3814,11 +4011,14 @@
       if (!cleaned) {
         state.discountCode = '';
         state.discountMsg = '';
-      } else if (cleaned === 'GOLAB10') {
+      } else if (!STORE_API_CONNECTED && cleaned === 'GOLAB10') {
         state.discountCode = 'GOLAB10';
         state.discountMsg = 'کد تخفیف ۱۰٪ با موفقیت اعمال شد.';
+      } else if (STORE_API_CONNECTED) {
+        state.discountCode = cleaned;
+        state.discountMsg = 'اعتبار کد هنگام ثبت سفارش از پنل مدیریت بررسی می‌شود.';
       } else {
-        state.discountMsg = 'کد تخفیف نامعتبر است. (برای تست از کد GOLAB10 استفاده کنید)';
+        state.discountMsg = 'کد تخفیف نامعتبر است. (برای پیش‌نمایش از کد GOLAB10 استفاده کنید)';
       }
       renderMain();
     } else if (form.id === 'checkout-form') {
@@ -3852,49 +4052,95 @@
         return;
       }
 
-      var subtotal = state.cart.reduce(function (s, i) {
-        return s + i.price * i.quantity;
-      }, 0);
-      var discount =
-        state.discountCode.toUpperCase() === 'GOLAB10' ? Math.round(subtotal * 0.1) : 0;
-      var shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : BASE_SHIPPING_COST;
-      var total = Math.max(0, subtotal - discount + shipping);
+      if (state.checkout.submitting) return;
+      state.checkout.submitting = true;
+      state.checkout.submitError = '';
+      renderMain();
 
-      var newOrder = {
-        id: 'ord-' + Date.now(),
-        orderNumber: 'GL-' + toPersianDigits(Math.floor(100000 + Math.random() * 899999)),
-        createdAt: 'امروز · ۱۴۰۵',
-        status: 'در حال آماده‌سازی',
-        items: state.cart.slice(),
-        subtotal: subtotal,
-        discount: discount,
-        shippingCost: shipping,
-        total: total,
-        recipientName: fn,
-        mobile: mb,
-        addressSummary: pr + '، ' + ct + '، ' + ad,
-        deliveryMethod: state.checkout.deliveryMethod,
-        paymentMethod: state.checkout.paymentMethod,
-        notes: nt || undefined,
+      var paymentMethod = state.checkout.paymentMethod.indexOf('کارت‌به‌کارت') > -1
+        ? 'پرداخت کارت‌به‌کارت'
+        : state.checkout.paymentMethod.indexOf('درگاه') > -1
+        ? 'درگاه بانکی زرین‌پال'
+        : 'پرداخت در محل';
+      var shippingMethod = state.checkout.deliveryMethod.indexOf('پیک') > -1
+        ? 'پیک ویژه تهران'
+        : state.checkout.deliveryMethod.indexOf('تیپاکس') > -1
+        ? 'تیپاکس'
+        : 'پست پیشتاز';
+      var orderPayload = {
+        customerName: fn,
+        customerPhone: mb,
+        city: ct,
+        address: pr + '، ' + ad,
+        postalCode: ps,
+        paymentMethod: paymentMethod,
+        shippingMethod: shippingMethod,
+        discountCode: state.discountCode || '',
+        items: state.cart.map(function (item) {
+          return { productId: item.productId, quantity: item.quantity };
+        }),
       };
 
-      state.orders.unshift(newOrder);
-      saveStorage(STORAGE_KEYS.orders, state.orders);
-      state.expandedOrderId = newOrder.id;
-      state.cart = [];
-      saveStorage(STORAGE_KEYS.cart, state.cart);
-      state.discountCode = '';
-      state.discountMsg = '';
-      if (!state.profile.isAuthenticated) {
-        state.profile.isAuthenticated = true;
-        state.profile.fullName = fn;
-        state.profile.mobile = mb;
-        saveStorage(STORAGE_KEYS.profile, state.profile);
-      }
-      state.checkout.confirmedOrder = newOrder;
-      renderHeader();
-      renderMobileNav();
-      renderMain();
+      fetch(STORE_API_BASE + '/api/store/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(orderPayload),
+      })
+        .then(function (response) {
+          return response.json().catch(function () { return {}; }).then(function (data) {
+            if (!response.ok) throw new Error(data.error || 'ثبت سفارش در سرور انجام نشد.');
+            return data;
+          });
+        })
+        .then(function (result) {
+          if (!result || !result.order) throw new Error('پاسخ ثبت سفارش از سرور معتبر نیست.');
+          var savedOrder = result.order;
+          var savedItems = state.cart.map(function (item) {
+            var serverItem = savedOrder.items.find(function (entry) { return entry.productId === item.productId; });
+            return Object.assign({}, item, { price: serverItem ? serverItem.unitPrice : item.price });
+          });
+          var newOrder = {
+            id: savedOrder.id,
+            orderNumber: savedOrder.orderNumber,
+            createdAt: savedOrder.createdAt,
+            status: savedOrder.status,
+            items: savedItems,
+            subtotal: savedOrder.subtotalAmount,
+            discount: savedOrder.discountApplied,
+            shippingCost: savedOrder.shippingCost,
+            total: savedOrder.totalAmount,
+            recipientName: savedOrder.customerName,
+            mobile: savedOrder.customerPhone,
+            addressSummary: savedOrder.city + '، ' + savedOrder.address,
+            deliveryMethod: savedOrder.shippingMethod,
+            paymentMethod: savedOrder.paymentMethod,
+            notes: nt || undefined,
+          };
+          state.orders.unshift(newOrder);
+          saveStorage(STORAGE_KEYS.orders, state.orders);
+          state.expandedOrderId = newOrder.id;
+          state.cart = [];
+          saveStorage(STORAGE_KEYS.cart, state.cart);
+          state.discountCode = '';
+          state.discountMsg = '';
+          if (!state.profile.isAuthenticated) {
+            state.profile.isAuthenticated = true;
+            state.profile.fullName = fn;
+            state.profile.mobile = mb;
+            saveStorage(STORAGE_KEYS.profile, state.profile);
+          }
+          state.checkout.submitting = false;
+          state.checkout.submitError = '';
+          state.checkout.confirmedOrder = newOrder;
+          renderHeader();
+          renderMobileNav();
+          renderMain();
+        })
+        .catch(function (error) {
+          state.checkout.submitting = false;
+          state.checkout.submitError = error.message || 'ثبت سفارش انجام نشد. لطفاً دوباره تلاش کنید.';
+          renderMain();
+        });
     } else if (form.id === 'account-auth-form') {
       e.preventDefault();
       var nameInput = document.getElementById('auth-name');
@@ -3991,4 +4237,5 @@
   initCheckoutDefaults();
   parseHashRoute();
   renderAll();
+  loadStoreCatalogFromApi();
 })();
