@@ -31,6 +31,8 @@
   // Public storefront APIs are hosted on the dedicated Node.js subdomain.
   var STORE_API_BASE = 'https://api.golabatoonshopweb.ir';
   var STORE_API_CONNECTED = false;
+  // Published CMS content is loaded from the same API snapshot as products.
+  var STORE_CONTENT = {};
   var PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 
   var ANNOUNCEMENTS = [
@@ -582,13 +584,14 @@
         var liveProducts = snapshot.products.filter(function (product) {
           return product && product.isSample !== true && product.publicationStatus === 'منتشرشده';
         }).map(mapApiProductToStorefront);
-        if (!liveProducts.length) {
-          console.warn('[Golabtoon] API is connected, but there are no published products yet.');
-          STORE_API_CONNECTED = true;
-          return;
-        }
-        PRODUCTS = liveProducts;
+
+        // Apply server settings and CMS content even when the catalog is empty.
+        // This keeps the storefront connected without replacing its safe local
+        // fallback catalog with an empty product list.
         STORE_API_CONNECTED = true;
+        STORE_CONTENT = snapshot.content && typeof snapshot.content === 'object'
+          ? snapshot.content
+          : {};
         if (snapshot.settings) {
           if (Number.isFinite(Number(snapshot.settings.freeShippingThreshold))) {
             FREE_SHIPPING_THRESHOLD = Number(snapshot.settings.freeShippingThreshold);
@@ -597,6 +600,12 @@
             BASE_SHIPPING_COST = Number(snapshot.settings.flatShippingFee);
           }
         }
+        if (!liveProducts.length) {
+          console.warn('[Golabtoon] API is connected, but there are no published products yet; keeping the local fallback catalog.');
+          renderAll();
+          return;
+        }
+        PRODUCTS = liveProducts;
         state.shopMaxPrice = getShopPriceLimit();
         if (!PRODUCTS.some(function (product) { return product.id === state.selectedProductId; })) {
           state.selectedProductId = PRODUCTS[0].id;
@@ -1882,8 +1891,16 @@
       '<div style="height:1px;width:5rem;background-color:rgba(213,165,46,0.6);"></div>' +
       '</div>' +
       '</div>' +
-      '<h1 class="hero-title">به دنیای طعم‌های اصیل خوش آمدید</h1>' +
-      '<p class="hero-subtitle">گلابتون شاپ؛ جایی که عطر خاطره، زیبایی سنت و طعم‌های دوست‌داشتنی ایرانی در کنار هم قرار می‌گیرند.</p>' +
+      '<h1 class="hero-title">' +
+      escapeHtml(typeof STORE_CONTENT.heroTitle === 'string' && STORE_CONTENT.heroTitle.trim()
+        ? STORE_CONTENT.heroTitle.trim()
+        : 'به دنیای طعم‌های اصیل خوش آمدید') +
+      '</h1>' +
+      '<p class="hero-subtitle">' +
+      escapeHtml(typeof STORE_CONTENT.heroSubtitle === 'string' && STORE_CONTENT.heroSubtitle.trim()
+        ? STORE_CONTENT.heroSubtitle.trim()
+        : 'گلابتون شاپ؛ جایی که عطر خاطره، زیبایی سنت و طعم‌های دوست‌داشتنی ایرانی در کنار هم قرار می‌گیرند.') +
+      '</p>' +
       '<div class="hero-actions">' +
       '<button type="button" class="btn-gold" data-action="nav" data-page="shop" data-category="all"><span>ورود به فروشگاه</span>' +
       iconSvg('arrowLeft', 16) +
