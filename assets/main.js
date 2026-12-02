@@ -1814,9 +1814,9 @@
     var resultsHtml =
       visible.length === 0
         ? '<div class="surface-card" style="padding:3rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1rem;">' +
-          '<p style="font-size:1rem;font-weight:700;color:#173D30;">محصولی مطابق با فیلترهای انتخابی یافت نشد.</p>' +
-          '<p style="font-size:0.875rem;color:rgba(96,65,46,0.8);">می‌توانید سقف قیمت را افزایش دهید یا فیلترها را بازنشانی کنید.</p>' +
-          '<button type="button" class="btn-emerald" data-action="reset-shop-filters">نمایش همه محصولات</button>' +
+          (PRODUCTS.length === 0
+            ? '<p style="font-size:1rem;font-weight:700;color:#173D30;">هنوز محصولی برای فروش منتشر نشده است.</p><p style="font-size:0.875rem;color:rgba(96,65,46,0.8);">به‌زودی محصولات واقعی گلابتون شاپ در این بخش قرار می‌گیرند.</p>'
+            : '<p style="font-size:1rem;font-weight:700;color:#173D30;">محصولی مطابق با فیلترهای انتخابی یافت نشد.</p><p style="font-size:0.875rem;color:rgba(96,65,46,0.8);">می‌توانید سقف قیمت را افزایش دهید یا فیلترها را بازنشانی کنید.</p><button type="button" class="btn-emerald" data-action="reset-shop-filters">نمایش همه محصولات</button>') +
           '</div>'
         : '<div class="products-grid-3">' + visible.map(renderProductCard).join('') + '</div>';
 
