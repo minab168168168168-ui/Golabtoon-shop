@@ -36,11 +36,8 @@
   var STORE_SETTINGS = {};
   var PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 
-  var ANNOUNCEMENTS = [
-    'به دنیای خوش‌طعم گلابتون شاپ خوش آمدید 🌿',
-    'طعم‌های اصیل و خانگی، با عشق برای شما',
-    'از دل طبیعت، به سفره‌های گرم شما',
-  ];
+  var ANNOUNCEMENTS = ['به گلابتون خوش آمدید 🌿'];
+  var STORE_PHONE = '09153722738';
 
   var CATEGORIES = [
     {
@@ -93,347 +90,7 @@
     },
   ];
 
-  var PRODUCTS = [
-    {
-      id: 'p-1',
-      slug: 'aragh-nana',
-      name: 'عرق نعنای دوآتیشه خانگی',
-      category: 'distillates',
-      categoryLabel: 'عرقیجات گیاهی',
-      price: 185000,
-      weight: '۷۵۰ میلی‌لیتر',
-      inStock: true,
-      badge: 'پرفروش',
-      image: IMAGE_ASSETS.distillates,
-      gallery: [IMAGE_ASSETS.distillates, IMAGE_ASSETS.heroTable, IMAGE_ASSETS.brandStory],
-      shortDescription: 'عرق نعنای معطر و خالص تهیه‌شده از برگ نعنای تازه با عطر تند و دلپذیر خانگی.',
-      fullDescription:
-        'عرق نعنای گلابتون شاپ از برگ‌های تازه و دست‌چین نعنای باغی با روش تقطیر سنتی و در ظرف‌های شیشه‌ای بسته‌بندی می‌شود. مناسب برای مصرف روزانه، ترکیب در شربت‌های تابستانی یا سرو پس از وعده‌های غذایی.',
-      ingredients: ['برگ نعنای تازه باغی', 'آب چشمه تصفیه‌شده'],
-      specifications: [
-        { label: 'حجم خالص', value: '۷۵۰ میلی‌لیتر' },
-        { label: 'نوع بسته‌بندی', value: 'بطری شیشه‌ای با درپوش چوب‌پنبه‌ای و روبان کتان' },
-        { label: 'روش تهیه', value: 'تقطیر سنتی آرام' },
-        { label: 'خاستگاه تولید', value: 'توضیح قابل ویرایش توسط فروشگاه' },
-      ],
-      storageInstructions:
-        'در جای خشک، خنک و به دور از تابش مستقیم نور خورشید نگهداری شود. پس از باز شدن درب بطری، در یخچال قرار دهید.',
-      packagingNote: 'ارسال در بسته‌بندی محافظ دولایه ضدضربه مخصوص بطری‌های شیشه‌ای.',
-      variants: [
-        { id: 'v-500', label: '۵۰۰ میلی‌لیتر', price: 145000 },
-        { id: 'v-750', label: '۷۵۰ میلی‌لیتر', price: 185000 },
-        { id: 'v-1000', label: '۱ لیتر', price: 235000 },
-      ],
-      popularityScore: 98,
-      season: 'بهار',
-    },
-    {
-      id: 'p-2',
-      slug: 'aragh-bidmeshk',
-      name: 'عرق بیدمشک بهاری',
-      category: 'distillates',
-      categoryLabel: 'عرقیجات گیاهی',
-      price: 220000,
-      weight: '۷۵۰ میلی‌لیتر',
-      inStock: true,
-      badge: 'محبوب',
-      image: IMAGE_ASSETS.distillates,
-      gallery: [IMAGE_ASSETS.distillates, IMAGE_ASSETS.syrups, IMAGE_ASSETS.heroTable],
-      shortDescription: 'عطر لطیف شکوفه‌های بیدمشک بهاری، ایده‌آل برای شربت‌های سنتی و دسرهای ایرانی.',
-      fullDescription:
-        'عرق بیدمشک یکی از خوش‌عطرترین نوشیدنی‌های بهاری ایران است که از شکوفه‌های تازه بیدمشک در فصل بهار تقطیر می‌شود. عطر ملایم و ماندگار آن، شربت‌ها و چای عصرانه شما را به یاد باغ‌های قدیمی می‌اندازد.',
-      ingredients: ['شکوفه تازه بیدمشک', 'آب مقطر تصفیه‌شده'],
-      specifications: [
-        { label: 'حجم خالص', value: '۷۵۰ میلی‌لیتر' },
-        { label: 'بسته‌بندی', value: 'بطری شیشه‌ای دست‌ساز' },
-        { label: 'فصل برداشت', value: 'بهار' },
-      ],
-      storageInstructions: 'در محیط خنک و دور از نور مستقیم آفتاب نگهداری شود.',
-      packagingNote: 'شیشه ضخیم با محافظ حباب‌دار اختصاصی گلابتون.',
-      variants: [
-        { id: 'v-500', label: '۵۰۰ میلی‌لیتر', price: 170000 },
-        { id: 'v-750', label: '۷۵۰ میلی‌لیتر', price: 220000 },
-      ],
-      popularityScore: 95,
-      season: 'بهار',
-    },
-    {
-      id: 'p-3',
-      slug: 'aragh-bahar-narenj',
-      name: 'عرق بهارنارنج معطر',
-      category: 'distillates',
-      categoryLabel: 'عرقیجات گیاهی',
-      price: 240000,
-      weight: '۷۵۰ میلی‌لیتر',
-      inStock: true,
-      badge: 'تازه رسیده',
-      image: IMAGE_ASSETS.distillates,
-      gallery: [IMAGE_ASSETS.distillates, IMAGE_ASSETS.brandStory],
-      shortDescription: 'تقطیر‌شده از شکوفه‌های سفید و تازه نارنج؛ مناسب چای، شربت و شیرینی‌پزی خانگی.',
-      fullDescription:
-        'عرق بهارنارنج با عطر دل‌انگیز شکوفه‌های نارنج بهاری، انتخابی بی‌نظیر برای عطر دادن به چای عصرانه، شربت‌های خنک و حلوای مجلسی است.',
-      ingredients: ['شکوفه تازه نارنج', 'آب تصفیه‌شده'],
-      specifications: [
-        { label: 'حجم خالص', value: '۷۵۰ میلی‌لیتر' },
-        { label: 'بسته‌بندی', value: 'بطری شیشه‌ای لوکس' },
-      ],
-      storageInstructions: 'در جای خنک و تاریک نگهداری شود.',
-      packagingNote: 'همراه با کارت معرفی محصول و بسته ایمن.',
-      variants: [
-        { id: 'v-500', label: '۵۰۰ میلی‌لیتر', price: 185000 },
-        { id: 'v-750', label: '۷۵۰ میلی‌لیتر', price: 240000 },
-      ],
-      popularityScore: 89,
-      isNew: true,
-      season: 'بهار',
-    },
-    {
-      id: 'p-4',
-      slug: 'torshi-makhloot',
-      name: 'ترشی مخلوط خانگی',
-      category: 'pickles',
-      categoryLabel: 'ترشیجات خانگی',
-      price: 265000,
-      weight: '۹۰۰ گرم',
-      inStock: true,
-      badge: 'پرفروش',
-      image: IMAGE_ASSETS.pickles,
-      gallery: [IMAGE_ASSETS.pickles, IMAGE_ASSETS.heroTable, IMAGE_ASSETS.brandStory],
-      shortDescription: 'ترکیب ترد و خوش‌رنگ گل‌کلم، هویج، کرفس، بادمجان و سبزی‌های معطر در سرکه انگور.',
-      fullDescription:
-        'ترشی مخلوط گلابتون شاپ با سبزیجات تازه و خرد‌شده، سیر محلی، ترخون و گشنیز تازه و ادویه مخصوص ترشی آماده می‌شود تا کنار غذاهای اصیل ایرانی طعمی ماندگار بسازد.',
-      ingredients: ['گل‌کلم تازه', 'هویج و کرفس', 'سیر محلی', 'سبزیجات معطر', 'سرکه انگور خانگی', 'ادویه ترشی'],
-      specifications: [
-        { label: 'وزن خالص', value: '۹۰۰ گرم' },
-        { label: 'ظرف', value: 'شیشه دهان‌گشاد با پارچه کتان و ریسمان طبیعی' },
-        { label: 'میزان تندی', value: 'ملایم و متعادل' },
-      ],
-      storageInstructions:
-        'در جای خنک و پس از باز شدن در یخچال نگهداری شود. همیشه از قاشق خشک و تمیز استفاده کنید.',
-      packagingNote: 'بسته‌بندی پلمب‌شده بدون نشتی با لایه ضربه‌گیر.',
-      variants: [
-        { id: 'v-650', label: '۶۵۰ گرم', price: 205000 },
-        { id: 'v-900', label: '۹۰۰ گرم', price: 265000 },
-      ],
-      popularityScore: 99,
-      season: 'پاییز',
-    },
-    {
-      id: 'p-5',
-      slug: 'torshi-liteh',
-      name: 'ترشی لیته بادمجان کبابی',
-      category: 'pickles',
-      categoryLabel: 'ترشیجات خانگی',
-      price: 255000,
-      weight: '۸۰۰ گرم',
-      inStock: true,
-      badge: 'پیشنهاد گلابتون',
-      image: IMAGE_ASSETS.pickles,
-      gallery: [IMAGE_ASSETS.pickles, IMAGE_ASSETS.brandStory],
-      shortDescription: 'لیته جاافتاده بادمجان کبابی با سبزیجات ریزخردشده، نعنا خشک، گلپر و سیر معطر.',
-      fullDescription:
-        'ترشی لیته خانگی با بادمجان‌های کبابی و بافت نرم و جاافتاده، عطر سبزیجات معطر کوهی و سرکه مرغوب انگور، همراه همیشگی آبگوشت، کتلت و غذاهای سنتی ایرانی.',
-      ingredients: ['بادمجان کبابی', 'سبزیجات معطر خردشده', 'سیر و هویج', 'سرکه انگور', 'گلپر و تخم گشنیز'],
-      specifications: [
-        { label: 'وزن خالص', value: '۸۰۰ گرم' },
-        { label: 'بافت', value: 'نرم و یکدست خانگی' },
-      ],
-      storageInstructions: 'پس از باز شدن درب شیشه حتماً در یخچال نگهداری شود.',
-      packagingNote: 'شیشه پلمب‌شده با پوشش کتان سنتی.',
-      variants: [
-        { id: 'v-550', label: '۵۵۰ گرم', price: 190000 },
-        { id: 'v-800', label: '۸۰۰ گرم', price: 255000 },
-      ],
-      popularityScore: 94,
-      season: 'پاییز',
-    },
-    {
-      id: 'p-6',
-      slug: 'morabba-beh',
-      name: 'مربای به و زعفران خانگی',
-      category: 'jams',
-      categoryLabel: 'مربا و شیره‌های خانگی',
-      price: 295000,
-      weight: '۵۰۰ گرم',
-      inStock: true,
-      badge: 'محبوب',
-      image: IMAGE_ASSETS.jams,
-      gallery: [IMAGE_ASSETS.jams, IMAGE_ASSETS.heroTable, IMAGE_ASSETS.brandStory],
-      shortDescription: 'مربای به خوش‌رنگ یاقوتی با عطر هل سبز و زعفران دم‌کرده، پخت آرام روی شعله ملایم.',
-      fullDescription:
-        'به تازه پاییزی با برش‌های یکدست، طی چند ساعت پخت آرام با هل سبز و زعفران به رنگ یاقوتی عمیق می‌رسد. بدون رنگ و اسانس مصنوعی، با شیرینی متعادل برای صبحانه‌های دلنشین.',
-      ingredients: ['میوه به تازه', 'شکر سفید', 'زعفران دم‌کرده', 'هل سبز', 'آب لیمو ترش تازه'],
-      specifications: [
-        { label: 'وزن خالص', value: '۵۰۰ گرم' },
-        { label: 'بسته‌بندی', value: 'شیشه شش‌ضلعی با درب طلایی مات' },
-      ],
-      storageInstructions: 'در محیط خنک و دور از نور نگهداری شود و پس از باز شدن در یخچال قرار گیرد.',
-      packagingNote: 'ارسال در جعبه کرافت محافظ.',
-      variants: [
-        { id: 'v-350', label: '۳۵۰ گرم', price: 225000 },
-        { id: 'v-500', label: '۵۰۰ گرم', price: 295000 },
-      ],
-      popularityScore: 97,
-      season: 'پاییز',
-    },
-    {
-      id: 'p-7',
-      slug: 'sharbat-gol-mohammadi',
-      name: 'شربت گل محمدی و زعفران',
-      category: 'syrups',
-      categoryLabel: 'شربت‌های سنتی',
-      price: 310000,
-      weight: '۷۵۰ میلی‌لیتر',
-      inStock: true,
-      badge: 'پیشنهاد گلابتون',
-      image: IMAGE_ASSETS.syrups,
-      gallery: [IMAGE_ASSETS.syrups, IMAGE_ASSETS.heroTable],
-      shortDescription: 'شربت غلیظ و مجلسی گل محمدی با عطر گلاب و زعفران؛ آماده رقیق‌سازی با آب خنک.',
-      fullDescription:
-        'شربت سنتی گل محمدی گلابتون، عصاره‌ای غلیظ از گلاب مرغوب، گلبرگ‌های خشک گل محمدی و زعفران دم‌کرده است که با آب خنک، یخ و تخم‌شربتی نوشیدنی‌ای باوقار برای پذیرایی می‌سازد.',
-      ingredients: ['گلاب دوآتیشه', 'گلبرگ گل محمدی', 'زعفران', 'شکر و آب'],
-      specifications: [
-        { label: 'حجم خالص', value: '۷۵۰ میلی‌لیتر' },
-        { label: 'نسبت ترکیب پیشنهادی', value: '۱ قسمت شربت به ۴ قسمت آب خنک' },
-      ],
-      storageInstructions: 'در جای خنک و پس از باز شدن در یخچال نگهداری شود.',
-      packagingNote: 'بطری شیشه‌ای ضخیم با محافظ ضدضربه.',
-      variants: [
-        { id: 'v-500', label: '۵۰۰ میلی‌لیتر', price: 240000 },
-        { id: 'v-750', label: '۷۵۰ میلی‌لیتر', price: 310000 },
-      ],
-      popularityScore: 96,
-      season: 'تابستان',
-    },
-    {
-      id: 'p-8',
-      slug: 'rob-anar-khanegi',
-      name: 'رب انار ملس خانگی',
-      category: 'jams',
-      categoryLabel: 'مربا و شیره‌های خانگی',
-      price: 345000,
-      weight: '۶۰۰ گرم',
-      inStock: true,
-      badge: 'پرفروش',
-      image: IMAGE_ASSETS.jams,
-      gallery: [IMAGE_ASSETS.jams, IMAGE_ASSETS.brandStory],
-      shortDescription: 'رب انار غلیظ و اصیل تهیه‌شده از آب انار خالص باغی با طعم ملس متعادل.',
-      fullDescription:
-        'تهیه‌شده از دانه‌های انار رسیده با روش جوشاندن آرام سنتی؛ غلیظ، براق و خوش‌طعم برای فسنجان، مرغ ناردونی، زیتون‌پرورده و سالادهای ایرانی.',
-      ingredients: ['آب انار خالص ۱۰۰ درصد طبیعی'],
-      specifications: [
-        { label: 'وزن خالص', value: '۶۰۰ گرم' },
-        { label: 'طعم', value: 'ملس (ترش و شیرین متعادل)' },
-      ],
-      storageInstructions: 'در جای خنک و خشک یا یخچال نگهداری شود.',
-      packagingNote: 'شیشه پلمب با مهر مومی و بند کتان.',
-      variants: [
-        { id: 'v-400', label: '۴۰۰ گرم', price: 250000 },
-        { id: 'v-600', label: '۶۰۰ گرم', price: 345000 },
-      ],
-      popularityScore: 100,
-      season: 'پاییز',
-    },
-    {
-      id: 'p-9',
-      slug: 'somagh-kuhistani',
-      name: 'سماق قرمز کوهستانی درجه‌یک',
-      category: 'spices',
-      categoryLabel: 'ادویه و چاشنی',
-      price: 165000,
-      weight: '۲۵۰ گرم',
-      inStock: true,
-      badge: 'تازه رسیده',
-      image: IMAGE_ASSETS.spices,
-      gallery: [IMAGE_ASSETS.spices, IMAGE_ASSETS.heroTable],
-      shortDescription: 'سماق قرمز ارغوانی با طعم ترش طبیعی و عطر تازه، آسیاب‌شده در بسته‌های تازه.',
-      fullDescription:
-        'سماق قرمز کوهستانی برداشت فصل، با دانه‌های درشت و رنگ ارغوانی طبیعی که با آسیاب ملایم آماده شده تا روی کباب، غذاهای برنجی و سالاد شیرازی عطر اصیل بپاشد.',
-      ingredients: ['سماق قرمز خالص کوهستانی'],
-      specifications: [
-        { label: 'وزن خالص', value: '۲۵۰ گرم' },
-        { label: 'نوع آسیاب', value: 'نیم‌کوب و نرم متعادل' },
-      ],
-      storageInstructions: 'در ظرف دربسته، جای خشک و دور از رطوبت نگهداری شود.',
-      packagingNote: 'بسته‌بندی کاغذی کرافت با لایه محافظ رطوبت.',
-      popularityScore: 84,
-      isNew: true,
-      season: 'تابستان',
-    },
-    {
-      id: 'p-10',
-      slug: 'golpar-va-sabzi',
-      name: 'چاشنی لیموعمانی و سبزی معطر',
-      category: 'spices',
-      categoryLabel: 'ادویه و چاشنی',
-      price: 155000,
-      weight: '۲۰۰ گرم',
-      inStock: true,
-      image: IMAGE_ASSETS.spices,
-      gallery: [IMAGE_ASSETS.spices],
-      shortDescription: 'پودر لیموعمانی شیرازی بدون تلخی و سبزیجات معطر خشک‌شده در سایه.',
-      fullDescription:
-        'پودر لیمو عمانی پوست‌گیری‌شده و بدون هسته برای جلوگیری از تلخی خورشت‌ها، با رایحه‌ای تازه و دلپذیر مناسب قورمه‌سبزی، قیمه و سوپ‌های خانگی.',
-      ingredients: ['پودر لیمو عمانی خالص', 'ترخون و نعنای خشک سایه‌خشک'],
-      specifications: [
-        { label: 'وزن خالص', value: '۲۰۰ گرم' },
-        { label: 'روش خشک‌کردن', value: 'سایه‌خشک سنتی' },
-      ],
-      storageInstructions: 'در جای خشک و خنک و دور از نور نگهداری شود.',
-      packagingNote: 'شیشه ادویه با درب چوبی یا بسته زیپ‌دار کرافت.',
-      popularityScore: 80,
-      season: 'پاییز',
-    },
-    {
-      id: 'p-11',
-      slug: 'ranginak-gerdu',
-      name: 'رنگینک گردویی و خرمای خانگی',
-      category: 'local-foods',
-      categoryLabel: 'خوراکی‌های محلی',
-      price: 280000,
-      weight: '۵۰۰ گرم',
-      inStock: true,
-      badge: 'محبوب',
-      image: IMAGE_ASSETS.localFoods,
-      gallery: [IMAGE_ASSETS.localFoods, IMAGE_ASSETS.brandStory],
-      shortDescription: 'رنگینک دست‌ساز با خرمای مضافتی تازه، مغز گردو، کنجد برشته و پسته سبز.',
-      fullDescription:
-        'خوراکی سنتی و انرژی‌بخش جنوب ایران که با خرمای نرم، مغز گردوی تازه، آرد تفت‌داده‌شده با کره و عطر دارچین و هل به صورت دست‌ساز آماده می‌شود؛ همراهی گرم برای چای عصرانه زمستانی.',
-      ingredients: ['خرمای تازه', 'مغز گردو', 'پسته خردشده', 'کنجد بو‌داده', 'دارچین و هل'],
-      specifications: [
-        { label: 'وزن خالص', value: '۵۰۰ گرم' },
-        { label: 'نوع بسته‌بندی', value: 'جعبه هدیه لایه‌بندی‌شده با کاغذ روغنی' },
-      ],
-      storageInstructions: 'در جای خنک و در ظرف دربسته تا ۲ هفته قابل نگهداری است.',
-      packagingNote: 'چیدمان مرتب در جعبه کادویی گلابتون.',
-      popularityScore: 92,
-      season: 'زمستان',
-    },
-    {
-      id: 'p-12',
-      slug: 'sekanjabin-khiar',
-      name: 'شربت سکنجبین عسلی خانگی',
-      category: 'syrups',
-      categoryLabel: 'شربت‌های سنتی',
-      price: 275000,
-      weight: '۷۵۰ میلی‌لیتر',
-      inStock: false,
-      image: IMAGE_ASSETS.syrups,
-      gallery: [IMAGE_ASSETS.syrups],
-      shortDescription: 'شربت اصیل سکنجبین تهیه‌شده با عرق نعنای تازه و سرکه انگور طبیعی.',
-      fullDescription:
-        'سکنجبین سنتی گلابتون با تعادل دقیق شیرینی عسل، طراوت نعنای تازه و سرکه انگور ملایم؛ بهترین نوشیدنی تابستانی کنار کاهو و خیار رنده‌شده.',
-      ingredients: ['عرق نعنای تازه', 'عسل طبیعی', 'سرکه انگور خانگی'],
-      specifications: [
-        { label: 'حجم خالص', value: '۷۵۰ میلی‌لیتر' },
-        { label: 'وضعیت فعلی', value: 'در حال آماده‌سازی سری جدید' },
-      ],
-      storageInstructions: 'در جای خنک و یخچال نگهداری شود.',
-      packagingNote: 'بطری شیشه‌ای با درپوش ایمن.',
-      popularityScore: 86,
-      season: 'تابستان',
-    },
-  ];
+  var PRODUCTS = [];
 
   // =========================================================================
   // Live catalog connection: admin-managed products are loaded from the API.
@@ -580,12 +237,14 @@
             BASE_SHIPPING_COST = Number(snapshot.settings.flatShippingFee);
           }
         }
+        PRODUCTS = liveProducts;
         if (!liveProducts.length) {
-          console.warn('[Golabtoon] API is connected, but there are no published products yet; keeping the local fallback catalog.');
+          state.selectedProductId = null;
+          state.recentlyViewedIds = [];
+          console.info('[Golabtoon] API is connected; no published products are available yet.');
           renderAll();
           return;
         }
-        PRODUCTS = liveProducts;
         state.shopMaxPrice = getShopPriceLimit();
         if (!PRODUCTS.some(function (product) { return product.id === state.selectedProductId; })) {
           state.selectedProductId = PRODUCTS[0].id;
@@ -998,11 +657,11 @@
   var state = {
     page: 'home',
     activeCategory: 'all',
-    selectedProductId: PRODUCTS[0].id,
-    recentlyViewedIds: [PRODUCTS[0].id, PRODUCTS[3].id],
+    selectedProductId: null,
+    recentlyViewedIds: [],
 
     cart: loadStorage(STORAGE_KEYS.cart, []),
-    wishlist: loadStorage(STORAGE_KEYS.wishlist, ['p-1', 'p-6']),
+    wishlist: loadStorage(STORAGE_KEYS.wishlist, []),
     orders: loadStorage(STORAGE_KEYS.orders, []),
     addresses: loadStorage(STORAGE_KEYS.addresses, INITIAL_ADDRESSES),
     profile: loadStorage(STORAGE_KEYS.profile, {
@@ -1617,7 +1276,7 @@
       '<div class="footer-col-3">' +
       '<h3 style="font-size:0.875rem;font-weight:700;color:#D5A52E;margin-bottom:0.875rem;">ارتباط با ما</h3>' +
       '<ul style="list-style:none;display:flex;flex-direction:column;gap:0.75rem;font-size:0.875rem;color:rgba(230,210,165,0.9);">' +
-      (STORE_SETTINGS.supportPhone ? '<li style="display:flex;align-items:flex-start;gap:0.625rem;"><span style="color:#D5A52E;margin-top:2px;">' + iconSvg('phone', 16) + '</span><a class="tabular-nums" href="tel:' + escapeHtml(String(STORE_SETTINGS.supportPhone).replace(/[^0-9+]/g, '')) + '">' + escapeHtml(STORE_SETTINGS.supportPhone) + '</a></li>' : '') +
+      '<li style="display:flex;align-items:flex-start;gap:0.625rem;"><span style="color:#D5A52E;margin-top:2px;">' + iconSvg('phone', 16) + '</span><span><span style="display:block;font-size:0.75rem;color:#D5A52E;">ادمین فروش</span><a class="tabular-nums" href="tel:' + STORE_PHONE + '">' + STORE_PHONE + '</a></span></li><li style="display:flex;align-items:flex-start;gap:0.625rem;"><span style="color:#D5A52E;">' + iconSvg('shoppingBag', 16) + '</span><span>فروشگاه آنلاین</span></li>' +
       '</ul>' +
       '<div style="padding-top:0.875rem;display:flex;flex-wrap:wrap;gap:0.5rem;font-size:0.75rem;color:rgba(230,210,165,0.75);">' +
       '<button type="button" data-action="nav" data-page="faq" style="text-decoration:underline;text-underline-offset:4px;">نحوه ثبت سفارش</button>' +
@@ -2263,10 +1922,12 @@
   }
 
   function renderProductDetailPage() {
-    var product =
-      PRODUCTS.find(function (p) {
-        return p.id === state.selectedProductId;
-      }) || PRODUCTS[0];
+    var product = PRODUCTS.find(function (p) {
+      return p.id === state.selectedProductId;
+    }) || PRODUCTS[0];
+    if (!product) {
+      return '<div class="bg-persian-ivory"><div class="container page-wrap"><div class="surface-card" style="padding:3rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1rem;"><h1 class="heading-emerald">هنوز محصولی منتشر نشده است</h1><p class="text-muted-walnut">به‌زودی محصولات واقعی گلابتون شاپ در این بخش قرار می‌گیرند.</p><button type="button" class="btn-emerald" data-action="nav" data-page="shop">بازگشت به فروشگاه</button></div></div></div>';
+    }
 
     var activeVariant =
       product.variants &&
@@ -2507,7 +2168,7 @@
       '<div style="padding-top:1rem;border-top:1px solid rgba(213,165,46,0.3);display:flex;flex-direction:column;gap:0.625rem;font-size:0.75rem;color:#60412E;">' +
       '<div style="display:flex;align-items:center;gap:0.625rem;"><span style="color:#176D79;">' +
       iconSvg('truck', 16) +
-      '</span><span>ارسال ایمن به سراسر کشور (ارسال رایگان بالای ۱٬۵۰۰٬۰۰۰ تومان)</span></div>' +
+      '</span><span>ارسال ایمن و مطمئن به سراسر کشور</span></div>' +
       '<div style="display:flex;align-items:center;gap:0.625rem;"><span style="color:#176D79;">' +
       iconSvg('shield', 16) +
       '</span><span>' +
@@ -3289,7 +2950,7 @@
       '<div class="contact-info-col bg-royal-persian" style="color:#F4E8D0;border:1px solid rgba(213,165,46,0.5);border-radius:1.5rem;padding:2rem;display:flex;flex-direction:column;gap:1.5rem;">' +
       '<h2 style="font-size:1.25rem;font-weight:700;color:#D5A52E;">راه‌های ارتباطی</h2>' +
       '<div style="display:flex;flex-direction:column;gap:1rem;font-size:0.875rem;color:rgba(230,210,165,0.9);">' +
-      (STORE_SETTINGS.supportPhone ? '<div style="display:flex;gap:0.75rem;"><span style="color:#D5A52E;">' + iconSvg('phone', 16) + '</span><div><p style="font-weight:600;color:#F4E8D0;">شماره تماس</p><a class="tabular-nums" href="tel:' + escapeHtml(String(STORE_SETTINGS.supportPhone).replace(/[^0-9+]/g, '')) + '">' + escapeHtml(STORE_SETTINGS.supportPhone) + '</a></div></div>' : '<p>شماره پشتیبانی هنوز در تنظیمات فروشگاه ثبت نشده است.</p>') +
+      '<div style="display:flex;gap:0.75rem;"><span style="color:#D5A52E;">' + iconSvg('phone', 16) + '</span><div><p style="font-weight:600;color:#F4E8D0;">ادمین فروش</p><a class="tabular-nums" href="tel:' + STORE_PHONE + '">' + STORE_PHONE + '</a></div></div>' + '<div style="display:flex;gap:0.75rem;"><span style="color:#D5A52E;">' + iconSvg('shoppingBag', 16) + '</span><div><p style="font-weight:600;color:#F4E8D0;">نوع فعالیت</p><p>فروشگاه آنلاین</p></div></div>' +
       '<div style="display:flex;gap:0.75rem;"><span style="color:#D5A52E;">' +
       iconSvg('clock', 16) +
       '</span><div><p style="font-weight:600;color:#F4E8D0;">ساعات پاسخگویی</p><p>شنبه تا پنج‌شنبه، ۹ صبح تا ۶ عصر (قابل ویرایش)</p></div></div>' +
