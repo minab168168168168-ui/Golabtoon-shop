@@ -33,6 +33,7 @@
   var STORE_API_CONNECTED = false;
   // Published CMS content is loaded from the same API snapshot as products.
   var STORE_CONTENT = {};
+  var STORE_SETTINGS = {};
   var PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 
   var ANNOUNCEMENTS = [
@@ -103,8 +104,6 @@
       weight: '۷۵۰ میلی‌لیتر',
       inStock: true,
       badge: 'پرفروش',
-      ratingPlaceholder: 4.8,
-      reviewCountPlaceholder: 18,
       image: IMAGE_ASSETS.distillates,
       gallery: [IMAGE_ASSETS.distillates, IMAGE_ASSETS.heroTable, IMAGE_ASSETS.brandStory],
       shortDescription: 'عرق نعنای معطر و خالص تهیه‌شده از برگ نعنای تازه با عطر تند و دلپذیر خانگی.',
@@ -138,8 +137,6 @@
       weight: '۷۵۰ میلی‌لیتر',
       inStock: true,
       badge: 'محبوب',
-      ratingPlaceholder: 4.9,
-      reviewCountPlaceholder: 14,
       image: IMAGE_ASSETS.distillates,
       gallery: [IMAGE_ASSETS.distillates, IMAGE_ASSETS.syrups, IMAGE_ASSETS.heroTable],
       shortDescription: 'عطر لطیف شکوفه‌های بیدمشک بهاری، ایده‌آل برای شربت‌های سنتی و دسرهای ایرانی.',
@@ -170,8 +167,6 @@
       weight: '۷۵۰ میلی‌لیتر',
       inStock: true,
       badge: 'تازه رسیده',
-      ratingPlaceholder: 4.7,
-      reviewCountPlaceholder: 11,
       image: IMAGE_ASSETS.distillates,
       gallery: [IMAGE_ASSETS.distillates, IMAGE_ASSETS.brandStory],
       shortDescription: 'تقطیر‌شده از شکوفه‌های سفید و تازه نارنج؛ مناسب چای، شربت و شیرینی‌پزی خانگی.',
@@ -202,8 +197,6 @@
       weight: '۹۰۰ گرم',
       inStock: true,
       badge: 'پرفروش',
-      ratingPlaceholder: 4.9,
-      reviewCountPlaceholder: 24,
       image: IMAGE_ASSETS.pickles,
       gallery: [IMAGE_ASSETS.pickles, IMAGE_ASSETS.heroTable, IMAGE_ASSETS.brandStory],
       shortDescription: 'ترکیب ترد و خوش‌رنگ گل‌کلم، هویج، کرفس، بادمجان و سبزی‌های معطر در سرکه انگور.',
@@ -235,8 +228,6 @@
       weight: '۸۰۰ گرم',
       inStock: true,
       badge: 'پیشنهاد گلابتون',
-      ratingPlaceholder: 4.8,
-      reviewCountPlaceholder: 16,
       image: IMAGE_ASSETS.pickles,
       gallery: [IMAGE_ASSETS.pickles, IMAGE_ASSETS.brandStory],
       shortDescription: 'لیته جاافتاده بادمجان کبابی با سبزیجات ریزخردشده، نعنا خشک، گلپر و سیر معطر.',
@@ -266,8 +257,6 @@
       weight: '۵۰۰ گرم',
       inStock: true,
       badge: 'محبوب',
-      ratingPlaceholder: 5.0,
-      reviewCountPlaceholder: 21,
       image: IMAGE_ASSETS.jams,
       gallery: [IMAGE_ASSETS.jams, IMAGE_ASSETS.heroTable, IMAGE_ASSETS.brandStory],
       shortDescription: 'مربای به خوش‌رنگ یاقوتی با عطر هل سبز و زعفران دم‌کرده، پخت آرام روی شعله ملایم.',
@@ -297,8 +286,6 @@
       weight: '۷۵۰ میلی‌لیتر',
       inStock: true,
       badge: 'پیشنهاد گلابتون',
-      ratingPlaceholder: 4.9,
-      reviewCountPlaceholder: 19,
       image: IMAGE_ASSETS.syrups,
       gallery: [IMAGE_ASSETS.syrups, IMAGE_ASSETS.heroTable],
       shortDescription: 'شربت غلیظ و مجلسی گل محمدی با عطر گلاب و زعفران؛ آماده رقیق‌سازی با آب خنک.',
@@ -328,8 +315,6 @@
       weight: '۶۰۰ گرم',
       inStock: true,
       badge: 'پرفروش',
-      ratingPlaceholder: 4.9,
-      reviewCountPlaceholder: 27,
       image: IMAGE_ASSETS.jams,
       gallery: [IMAGE_ASSETS.jams, IMAGE_ASSETS.brandStory],
       shortDescription: 'رب انار غلیظ و اصیل تهیه‌شده از آب انار خالص باغی با طعم ملس متعادل.',
@@ -359,8 +344,6 @@
       weight: '۲۵۰ گرم',
       inStock: true,
       badge: 'تازه رسیده',
-      ratingPlaceholder: 4.7,
-      reviewCountPlaceholder: 9,
       image: IMAGE_ASSETS.spices,
       gallery: [IMAGE_ASSETS.spices, IMAGE_ASSETS.heroTable],
       shortDescription: 'سماق قرمز ارغوانی با طعم ترش طبیعی و عطر تازه، آسیاب‌شده در بسته‌های تازه.',
@@ -386,8 +369,6 @@
       price: 155000,
       weight: '۲۰۰ گرم',
       inStock: true,
-      ratingPlaceholder: 4.6,
-      reviewCountPlaceholder: 7,
       image: IMAGE_ASSETS.spices,
       gallery: [IMAGE_ASSETS.spices],
       shortDescription: 'پودر لیموعمانی شیرازی بدون تلخی و سبزیجات معطر خشک‌شده در سایه.',
@@ -413,8 +394,6 @@
       weight: '۵۰۰ گرم',
       inStock: true,
       badge: 'محبوب',
-      ratingPlaceholder: 4.9,
-      reviewCountPlaceholder: 15,
       image: IMAGE_ASSETS.localFoods,
       gallery: [IMAGE_ASSETS.localFoods, IMAGE_ASSETS.brandStory],
       shortDescription: 'رنگینک دست‌ساز با خرمای مضافتی تازه، مغز گردو، کنجد برشته و پسته سبز.',
@@ -439,8 +418,6 @@
       price: 275000,
       weight: '۷۵۰ میلی‌لیتر',
       inStock: false,
-      ratingPlaceholder: 4.8,
-      reviewCountPlaceholder: 12,
       image: IMAGE_ASSETS.syrups,
       gallery: [IMAGE_ASSETS.syrups],
       shortDescription: 'شربت اصیل سکنجبین تهیه‌شده با عرق نعنای تازه و سرکه انگور طبیعی.',
@@ -591,6 +568,9 @@
         STORE_API_CONNECTED = true;
         STORE_CONTENT = snapshot.content && typeof snapshot.content === 'object'
           ? snapshot.content
+          : {};
+        STORE_SETTINGS = snapshot.settings && typeof snapshot.settings === 'object'
+          ? snapshot.settings
           : {};
         if (snapshot.settings) {
           if (Number.isFinite(Number(snapshot.settings.freeShippingThreshold))) {
@@ -1603,8 +1583,8 @@
       '<div style="display:flex;align-items:center;gap:1rem;">' +
       officialLogoHtml('lg') +
       '<div style="display:flex;flex-direction:column;gap:0.25rem;">' +
-      '<p class="font-display-fa" style="font-size:1.5rem;color:#F4E8D0;">گلابتون شاپ</p>' +
-      '<p style="font-size:0.75rem;font-weight:600;color:#D5A52E;">گلابتون شاپ؛ عطر اصالت، طعم خونه</p>' +
+      '<p class="font-display-fa" style="font-size:1.5rem;color:#F4E8D0;">' + escapeHtml(STORE_SETTINGS.storeName || 'گلابتون شاپ') + '</p>' +
+      '<p style="font-size:0.75rem;font-weight:600;color:#D5A52E;">' + escapeHtml(STORE_SETTINGS.storeTagline || 'عطر اصالت، طعم خونه') + '</p>' +
       '<p class="font-latin-serif" style="font-size:11px;letter-spacing:0.22em;color:rgba(230,210,165,0.8);text-transform:uppercase;">GOLABTOON SHOP</p>' +
       '</div>' +
       '</div>' +
@@ -1637,15 +1617,7 @@
       '<div class="footer-col-3">' +
       '<h3 style="font-size:0.875rem;font-weight:700;color:#D5A52E;margin-bottom:0.875rem;">ارتباط با ما</h3>' +
       '<ul style="list-style:none;display:flex;flex-direction:column;gap:0.75rem;font-size:0.875rem;color:rgba(230,210,165,0.9);">' +
-      '<li style="display:flex;align-items:flex-start;gap:0.625rem;"><span style="color:#D5A52E;margin-top:2px;">' +
-      iconSvg('phone', 16) +
-      '</span><span class="tabular-nums">۰۲۱-۰۰۰۰۰۰۰۰ (قابل ویرایش)</span></li>' +
-      '<li style="display:flex;align-items:flex-start;gap:0.625rem;"><span style="color:#D5A52E;margin-top:2px;">' +
-      iconSvg('mail', 16) +
-      '</span><span>hello@golabtoonshop.example</span></li>' +
-      '<li style="display:flex;align-items:flex-start;gap:0.625rem;"><span style="color:#D5A52E;margin-top:2px;">' +
-      iconSvg('mapPin', 16) +
-      '</span><span>تهران — نشانی قابل ویرایش</span></li>' +
+      (STORE_SETTINGS.supportPhone ? '<li style="display:flex;align-items:flex-start;gap:0.625rem;"><span style="color:#D5A52E;margin-top:2px;">' + iconSvg('phone', 16) + '</span><a class="tabular-nums" href="tel:' + escapeHtml(String(STORE_SETTINGS.supportPhone).replace(/[^0-9+]/g, '')) + '">' + escapeHtml(STORE_SETTINGS.supportPhone) + '</a></li>' : '') +
       '</ul>' +
       '<div style="padding-top:0.875rem;display:flex;flex-wrap:wrap;gap:0.5rem;font-size:0.75rem;color:rgba(230,210,165,0.75);">' +
       '<button type="button" data-action="nav" data-page="faq" style="text-decoration:underline;text-underline-offset:4px;">نحوه ثبت سفارش</button>' +
@@ -3315,17 +3287,9 @@
       '<div class="page-header-bar" style="margin-bottom:0;"><div><h1 class="heading-emerald">تماس با گلابتون شاپ</h1><p class="text-muted-walnut" style="font-size:0.875rem;margin-top:0.35rem;">برای سفارش‌های مناسبتی، همکاری یا پرسش درباره محصولات با ما در ارتباط باشید</p></div></div>' +
       '<div class="contact-grid">' +
       '<div class="contact-info-col bg-royal-persian" style="color:#F4E8D0;border:1px solid rgba(213,165,46,0.5);border-radius:1.5rem;padding:2rem;display:flex;flex-direction:column;gap:1.5rem;">' +
-      '<h2 style="font-size:1.25rem;font-weight:700;color:#D5A52E;">اطلاعات تماس (قابل ویرایش)</h2>' +
+      '<h2 style="font-size:1.25rem;font-weight:700;color:#D5A52E;">راه‌های ارتباطی</h2>' +
       '<div style="display:flex;flex-direction:column;gap:1rem;font-size:0.875rem;color:rgba(230,210,165,0.9);">' +
-      '<div style="display:flex;gap:0.75rem;"><span style="color:#D5A52E;">' +
-      iconSvg('phone', 16) +
-      '</span><div><p style="font-weight:600;color:#F4E8D0;">شماره تماس</p><p class="tabular-nums">۰۲۱-۰۰۰۰۰۰۰۰</p></div></div>' +
-      '<div style="display:flex;gap:0.75rem;"><span style="color:#D5A52E;">' +
-      iconSvg('mail', 16) +
-      '</span><div><p style="font-weight:600;color:#F4E8D0;">پست الکترونیک</p><p>hello@golabtoonshop.example</p></div></div>' +
-      '<div style="display:flex;gap:0.75rem;"><span style="color:#D5A52E;">' +
-      iconSvg('mapPin', 16) +
-      '</span><div><p style="font-weight:600;color:#F4E8D0;">نشانی</p><p>تهران — نشانی قابل ویرایش توسط مدیر فروشگاه</p></div></div>' +
+      (STORE_SETTINGS.supportPhone ? '<div style="display:flex;gap:0.75rem;"><span style="color:#D5A52E;">' + iconSvg('phone', 16) + '</span><div><p style="font-weight:600;color:#F4E8D0;">شماره تماس</p><a class="tabular-nums" href="tel:' + escapeHtml(String(STORE_SETTINGS.supportPhone).replace(/[^0-9+]/g, '')) + '">' + escapeHtml(STORE_SETTINGS.supportPhone) + '</a></div></div>' : '<p>شماره پشتیبانی هنوز در تنظیمات فروشگاه ثبت نشده است.</p>') +
       '<div style="display:flex;gap:0.75rem;"><span style="color:#D5A52E;">' +
       iconSvg('clock', 16) +
       '</span><div><p style="font-weight:600;color:#F4E8D0;">ساعات پاسخگویی</p><p>شنبه تا پنج‌شنبه، ۹ صبح تا ۶ عصر (قابل ویرایش)</p></div></div>' +
