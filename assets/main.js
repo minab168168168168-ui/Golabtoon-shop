@@ -224,12 +224,8 @@
   function applyStoreMetadata() {
     var storeName = String(STORE_SETTINGS.storeName || 'گلابتون شاپ').trim();
     var tagline = String(STORE_SETTINGS.storeTagline || 'عطر اصالت، طعم خونه').trim();
-    // Keep the temporary Enamad verification title intact until verification is complete.
-    var currentTitle = String(document.title || '').trim();
-    if (currentTitle !== '1430379') {
-      var pageTitle = String(STORE_SETTINGS.siteTitle || (storeName + ' | ' + tagline + ' — GOLABTOON SHOP')).trim();
-      if (pageTitle) document.title = pageTitle;
-    }
+    var pageTitle = String(STORE_SETTINGS.siteTitle || (storeName + ' | ' + tagline + ' — GOLABTOON SHOP')).trim();
+    if (pageTitle) document.title = pageTitle;
 
     var ogTitle = document.querySelector('meta[property="og:title"]');
     if (ogTitle) ogTitle.setAttribute('content', storeName + ' | ' + tagline);
