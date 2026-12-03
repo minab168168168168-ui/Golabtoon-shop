@@ -107,9 +107,30 @@
   function addRemoteCategories(remoteCategories) {
     if (!Array.isArray(remoteCategories)) return;
     remoteCategories.forEach(function (remoteCategory) {
-      var name = String(remoteCategory && remoteCategory.name || '').trim();
-      if (!name || getCategoryForApiProduct(name)) return;
-      var rawSlug = String(remoteCategory.slug || name)
+      if (!remoteCategory || typeof remoteCategory !== 'object') return;
+      var name = String(remoteCategory.name || '').trim();
+      if (!name) return;
+
+      // Update the existing storefront category when the admin edits its name
+      // or description. Prefer the stable slug, then fall back to its current name.
+      var remoteSlug = String(remoteCategory.slug || '').trim();
+      var existing = CATEGORIES.find(function (category) {
+        return (remoteSlug && category.slug === remoteSlug) ||
+          category.title === name || category.shortTitle === name;
+      });
+      if (existing) {
+        existing.title = name;
+        existing.shortTitle = String(remoteCategory.shortName || name);
+        if (typeof remoteCategory.description === 'string' && remoteCategory.description.trim()) {
+          existing.description = remoteCategory.description.trim();
+        }
+        if (typeof remoteCategory.seasonTag === 'string' && remoteCategory.seasonTag.trim()) {
+          existing.seasonTag = remoteCategory.seasonTag.trim();
+        }
+        return;
+      }
+
+      var rawSlug = String(remoteSlug || name)
         .toLowerCase()
         .replace(/[^a-z0-9\u0600-\u06FF]+/g, '-')
         .replace(/^-+|-+$/g, '');
@@ -123,7 +144,7 @@
         shortTitle: name,
         description: String(remoteCategory.description || 'محصولات منتخب گلابتون شاپ'),
         image: IMAGE_ASSETS.localFoods,
-        seasonTag: 'منتخب گلابتون',
+        seasonTag: String(remoteCategory.seasonTag || 'منتخب گلابتون'),
       });
     });
   }
@@ -241,6 +262,16 @@
         STORE_SETTINGS = snapshot.settings && typeof snapshot.settings === 'object'
           ? snapshot.settings
           : {};
+        var configuredPhone = String(STORE_SETTINGS.supportPhone || '').trim();
+        if (configuredPhone) STORE_PHONE = configuredPhone;
+        var announcementText = STORE_CONTENT.announcementText || STORE_SETTINGS.announcementText;
+        if (typeof announcementText === 'string' && announcementText.trim()) {
+          ANNOUNCEMENTS = [announcementText.trim()];
+          state.announcementIdx = 0;
+        }
+        if (typeof STORE_SETTINGS.announcementEnabled === 'boolean') {
+          state.showAnnouncement = STORE_SETTINGS.announcementEnabled;
+        }
         applyStoreMetadata();
         if (snapshot.settings) {
           if (Number.isFinite(Number(snapshot.settings.freeShippingThreshold))) {
