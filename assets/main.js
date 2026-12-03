@@ -200,6 +200,18 @@
     };
   }
 
+  function applyStoreMetadata() {
+    var storeName = String(STORE_SETTINGS.storeName || 'گلابتون شاپ').trim();
+    var tagline = String(STORE_SETTINGS.storeTagline || 'عطر اصالت، طعم خونه').trim();
+    var pageTitle = String(STORE_SETTINGS.siteTitle || (storeName + ' | ' + tagline + ' — GOLABTOON SHOP')).trim();
+    if (pageTitle) document.title = pageTitle;
+
+    var ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute('content', storeName + ' | ' + tagline);
+    var twitterTitle = document.querySelector('meta[name="twitter:title"]');
+    if (twitterTitle) twitterTitle.setAttribute('content', storeName + ' | ' + tagline);
+  }
+
   function loadStoreCatalogFromApi() {
     return fetch(STORE_API_BASE + '/api/store/snapshot', {
       method: 'GET',
@@ -229,6 +241,7 @@
         STORE_SETTINGS = snapshot.settings && typeof snapshot.settings === 'object'
           ? snapshot.settings
           : {};
+        applyStoreMetadata();
         if (snapshot.settings) {
           if (Number.isFinite(Number(snapshot.settings.freeShippingThreshold))) {
             FREE_SHIPPING_THRESHOLD = Number(snapshot.settings.freeShippingThreshold);
@@ -1101,8 +1114,8 @@
       '<button type="button" class="brand-center-btn" data-action="nav" data-page="home">' +
       officialLogoHtml('sm') +
       '<span class="brand-center-text">' +
-      '<span class="brand-center-title">گلابتون شاپ</span>' +
-      '<span class="brand-center-slogan">عطر اصالت، طعم خونه</span>' +
+      '<span class="brand-center-title">' + escapeHtml(STORE_SETTINGS.storeName || 'گلابتون شاپ') + '</span>' +
+      '<span class="brand-center-slogan">' + escapeHtml(STORE_SETTINGS.storeTagline || 'عطر اصالت، طعم خونه') + '</span>' +
       '</span>' +
       '</button>' +
       '<div class="header-actions">' +
