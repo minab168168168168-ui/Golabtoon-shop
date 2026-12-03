@@ -1320,7 +1320,7 @@
       '<div class="footer-col-3">' +
       '<h3 style="font-size:0.875rem;font-weight:700;color:#D5A52E;margin-bottom:0.875rem;">ارتباط با ما</h3>' +
       '<ul style="list-style:none;display:flex;flex-direction:column;gap:0.75rem;font-size:0.875rem;color:rgba(230,210,165,0.9);">' +
-      '<li style="display:flex;align-items:flex-start;gap:0.625rem;"><span style="color:#D5A52E;margin-top:2px;">' + iconSvg('phone', 16) + '</span><span><span style="display:block;font-size:0.75rem;color:#D5A52E;">ادمین فروش</span><a class="tabular-nums" href="tel:' + STORE_PHONE.replace(/[^\\d+]/g, '') + '">' + STORE_PHONE + '</a></span></li><li style="display:flex;align-items:flex-start;gap:0.625rem;"><span style="color:#D5A52E;">' + iconSvg('bag', 16) + '</span><span>فروشگاه آنلاین</span></li>' +
+      '<li style="display:flex;align-items:flex-start;gap:0.625rem;"><span style="color:#D5A52E;margin-top:2px;">' + iconSvg('phone', 16) + '</span><span><span style="display:block;font-size:0.75rem;color:#D5A52E;">ادمین فروش</span><a class="tabular-nums" href="tel:' + STORE_PHONE.replace(/[^\d+]/g, '') + '">' + STORE_PHONE + '</a></span></li><li style="display:flex;align-items:flex-start;gap:0.625rem;"><span style="color:#D5A52E;">' + iconSvg('bag', 16) + '</span><span>فروشگاه آنلاین</span></li>' +
       '</ul>' +
       '<div style="padding-top:0.875rem;display:flex;flex-wrap:wrap;gap:0.5rem;font-size:0.75rem;color:rgba(230,210,165,0.75);">' +
       '<button type="button" data-action="nav" data-page="faq" style="text-decoration:underline;text-underline-offset:4px;">نحوه ثبت سفارش</button>' +
@@ -2994,7 +2994,7 @@
       '<div class="contact-info-col bg-royal-persian" style="color:#F4E8D0;border:1px solid rgba(213,165,46,0.5);border-radius:1.5rem;padding:2rem;display:flex;flex-direction:column;gap:1.5rem;">' +
       '<h2 style="font-size:1.25rem;font-weight:700;color:#D5A52E;">راه‌های ارتباطی</h2>' +
       '<div style="display:flex;flex-direction:column;gap:1rem;font-size:0.875rem;color:rgba(230,210,165,0.9);">' +
-      '<div style="display:flex;gap:0.75rem;"><span style="color:#D5A52E;">' + iconSvg('phone', 16) + '</span><div><p style="font-weight:600;color:#F4E8D0;">ادمین فروش</p><a class="tabular-nums" href="tel:' + STORE_PHONE.replace(/[^\\d+]/g, '') + '">' + STORE_PHONE + '</a></div></div>' + '<div style="display:flex;gap:0.75rem;"><span style="color:#D5A52E;">' + iconSvg('bag', 16) + '</span><div><p style="font-weight:600;color:#F4E8D0;">نوع فعالیت</p><p>فروشگاه آنلاین</p></div></div>' +
+      '<div style="display:flex;gap:0.75rem;"><span style="color:#D5A52E;">' + iconSvg('phone', 16) + '</span><div><p style="font-weight:600;color:#F4E8D0;">ادمین فروش</p><a class="tabular-nums" href="tel:' + STORE_PHONE.replace(/[^\d+]/g, '') + '">' + STORE_PHONE + '</a></div></div>' + '<div style="display:flex;gap:0.75rem;"><span style="color:#D5A52E;">' + iconSvg('bag', 16) + '</span><div><p style="font-weight:600;color:#F4E8D0;">نوع فعالیت</p><p>فروشگاه آنلاین</p></div></div>' +
       '<div style="display:flex;gap:0.75rem;"><span style="color:#D5A52E;">' +
       iconSvg('clock', 16) +
       '</span><div><p style="font-weight:600;color:#F4E8D0;">ساعات پاسخگویی</p><p>شنبه تا پنج‌شنبه، ۹ صبح تا ۶ عصر (قابل ویرایش)</p></div></div>' +
