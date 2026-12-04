@@ -3713,13 +3713,23 @@
       state.accountTab = target.getAttribute('data-tab') || 'orders';
       renderMain();
     } else if (action === 'account-logout') {
-      customerApi('/api/store/customer/logout', 'POST').catch(function () {});
-      state.profile.isAuthenticated = false;
-      state.customerUsername = '';
-      state.orders = [];
-      state.profile.fullName = 'مشتری گرامی گلابتون';
-      renderHeader();
-      renderMain();
+      // Clear the signed-in UI only after the server confirms the session was ended.
+      customerApi('/api/store/customer/logout', 'POST')
+        .then(function () {
+          state.profile.isAuthenticated = false;
+          state.customerUsername = '';
+          state.orders = [];
+          state.profile.fullName = 'مشتری گرامی گلابتون';
+          state.profile.mobile = '';
+          state.profile.email = '';
+          state.authError = '';
+          renderHeader();
+          renderMain();
+          showToast('با موفقیت از حساب خارج شدید.');
+        })
+        .catch(function (error) {
+          showToast(error.message || 'خروج از حساب انجام نشد. دوباره تلاش کنید.');
+        });
     } else if (action === 'toggle-order') {
       var oid = target.getAttribute('data-id');
       state.expandedOrderId = state.expandedOrderId === oid ? null : oid;
