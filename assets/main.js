@@ -820,7 +820,11 @@
       parts[0] === 'account' ||
       parts[0] === 'about' ||
       parts[0] === 'contact' ||
-      parts[0] === 'faq'
+      parts[0] === 'faq' ||
+      parts[0] === 'terms' ||
+      parts[0] === 'shipping' ||
+      parts[0] === 'returns' ||
+      parts[0] === 'privacy'
     ) {
       state.page = parts[0];
       return;
@@ -1309,6 +1313,10 @@
       '<li><button type="button" data-action="nav" data-page="about">درباره ما</button></li>' +
       '<li><button type="button" data-action="nav" data-page="contact">تماس با ما</button></li>' +
       '<li><button type="button" data-action="nav" data-page="faq">سوالات متداول</button></li>' +
+      '<li><button type="button" data-action="nav" data-page="terms">قوانین و مقررات</button></li>' +
+      '<li><button type="button" data-action="nav" data-page="shipping">رویه ارسال سفارش</button></li>' +
+      '<li><button type="button" data-action="nav" data-page="returns">رویه بازگشت کالا</button></li>' +
+      '<li><button type="button" data-action="nav" data-page="privacy">حریم خصوصی</button></li>' +
       '</ul>' +
       '</div>' +
       '<div class="footer-col-3">' +
@@ -1332,10 +1340,11 @@
       persianDividerHtml(true) +
       '<div style="padding-top:1.5rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;font-size:0.75rem;color:rgba(230,210,165,0.75);">' +
       '<p>© ۱۴۰۵ گلابتون شاپ (GOLABTOON SHOP) — تمامی حقوق محفوظ است.</p>' +
-      '<div style="display:flex;align-items:center;gap:1rem;">' +
-      '<span>جایگاه نماد اعتماد الکترونیکی</span>' +
-      '<span aria-hidden="true">·</span>' +
-      '<span>جایگاه نشان ساماندهی</span>' +
+      '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.75rem;">' +
+      '<button type="button" data-action="nav" data-page="terms" style="text-decoration:underline;text-underline-offset:4px;">قوانین خرید</button>' +
+      '<button type="button" data-action="nav" data-page="shipping" style="text-decoration:underline;text-underline-offset:4px;">ارسال سفارش</button>' +
+      '<button type="button" data-action="nav" data-page="returns" style="text-decoration:underline;text-underline-offset:4px;">بازگشت کالا</button>' +
+      '<button type="button" data-action="nav" data-page="privacy" style="text-decoration:underline;text-underline-offset:4px;">حریم خصوصی</button>' +
       '</div>' +
       '</div>' +
       '</div>' +
@@ -2994,32 +3003,83 @@
       '<div class="contact-info-col bg-royal-persian" style="color:#F4E8D0;border:1px solid rgba(213,165,46,0.5);border-radius:1.5rem;padding:2rem;display:flex;flex-direction:column;gap:1.5rem;">' +
       '<h2 style="font-size:1.25rem;font-weight:700;color:#D5A52E;">راه‌های ارتباطی</h2>' +
       '<div style="display:flex;flex-direction:column;gap:1rem;font-size:0.875rem;color:rgba(230,210,165,0.9);">' +
-      '<div style="display:flex;gap:0.75rem;"><span style="color:#D5A52E;">' + iconSvg('phone', 16) + '</span><div><p style="font-weight:600;color:#F4E8D0;">ادمین فروش</p><a class="tabular-nums" href="tel:' + STORE_PHONE.replace(/[^\d+]/g, '') + '">' + STORE_PHONE + '</a></div></div>' + '<div style="display:flex;gap:0.75rem;"><span style="color:#D5A52E;">' + iconSvg('bag', 16) + '</span><div><p style="font-weight:600;color:#F4E8D0;">نوع فعالیت</p><p>فروشگاه آنلاین</p></div></div>' +
-      '<div style="display:flex;gap:0.75rem;"><span style="color:#D5A52E;">' +
-      iconSvg('clock', 16) +
-      '</span><div><p style="font-weight:600;color:#F4E8D0;">ساعات پاسخگویی</p><p>شنبه تا پنج‌شنبه، ۹ صبح تا ۶ عصر (قابل ویرایش)</p></div></div>' +
-      '<div style="display:flex;gap:0.75rem;"><span style="color:#D5A52E;">' +
-      iconSvg('instagram', 16) +
-      '</span><div><p style="font-weight:600;color:#F4E8D0;">اینستاگرام</p><p dir="ltr">@golabtoon.shop</p></div></div>' +
+      '<div style="display:flex;gap:0.75rem;"><span style="color:#D5A52E;">' + iconSvg('phone', 16) + '</span><div><p style="font-weight:600;color:#F4E8D0;">تلفن پاسخ‌گویی</p><a class="tabular-nums" href="tel:' + STORE_PHONE.replace(/[^\d+]/g, '') + '">' + STORE_PHONE + '</a></div></div>' +
+      '<div style="display:flex;gap:0.75rem;"><span style="color:#D5A52E;">' + iconSvg('mail', 16) + '</span><div><p style="font-weight:600;color:#F4E8D0;">ایمیل پشتیبانی</p><a href="mailto:info@golabatoonshopweb.ir" dir="ltr">info@golabatoonshopweb.ir</a></div></div>' +
+      '<div style="display:flex;gap:0.75rem;"><span style="color:#D5A52E;">' + iconSvg('bag', 16) + '</span><div><p style="font-weight:600;color:#F4E8D0;">نوع فعالیت</p><p>فروشگاه اینترنتی محصولات خوراکی و خانگی</p></div></div>' +
+      '<div style="display:flex;gap:0.75rem;"><span style="color:#D5A52E;">' + iconSvg('clock', 16) + '</span><div><p style="font-weight:600;color:#F4E8D0;">ساعات پاسخ‌گویی</p><p>برای اطلاع از زمان پاسخ‌گویی با تلفن یا ایمیل تماس بگیرید.</p></div></div>' +
+      '<div style="display:flex;gap:0.75rem;"><span style="color:#D5A52E;">' + iconSvg('mapPin', 16) + '</span><div><p style="font-weight:600;color:#F4E8D0;">نشانی فروشنده</p><p>نشانی و کدپستی رسمی باید پیش از ثبت درخواست اینماد توسط صاحب کسب‌وکار تکمیل شود.</p></div></div>' +
       '</div></div>' +
-      '<form id="contact-form" class="contact-form-col surface-card surface-card--lg" style="display:flex;flex-direction:column;gap:1rem;">' +
-      '<h2 style="font-size:1.25rem;font-weight:700;color:#173D30;">ارسال پیام مستقیم</h2>' +
-      (state.contactSubmitted
-        ? '<div style="padding:1rem;border-radius:0.75rem;background-color:#173D30;color:#F4E8D0;font-size:0.875rem;display:flex;align-items:center;gap:0.5rem;border:1px solid rgba(213,165,46,0.4);">' +
-          '<span style="color:#D5A52E;">' +
-          iconSvg('checkCircle', 16) +
-          '</span><span>پیام شما ثبت شد. همکاران ما در اولین فرصت با شما تماس می‌گیرند.</span></div>'
-        : '') +
-      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;">' +
-      '<input type="text" id="cnt-name" placeholder="نام و نام خانوادگی *" required class="field-input" />' +
-      '<input type="tel" id="cnt-phone" placeholder="شماره تماس" class="field-input" />' +
-      '<input type="email" id="cnt-email" placeholder="ایمیل" class="field-input" />' +
-      '<input type="text" id="cnt-subject" placeholder="موضوع پیام" class="field-input" />' +
-      '</div>' +
-      '<textarea rows="4" id="cnt-message" placeholder="متن پیام شما *" required class="field-textarea"></textarea>' +
-      '<div><button type="submit" class="btn-emerald">ارسال پیام</button></div>' +
-      '</form></div></div></div>'
+      '<div class="contact-form-col surface-card surface-card--lg" style="display:flex;flex-direction:column;gap:1rem;">' +
+      '<h2 style="font-size:1.25rem;font-weight:700;color:#173D30;">ارتباط با پشتیبانی</h2>' +
+      '<p style="font-size:0.9rem;color:#60412E;line-height:1.9;">برای پرسش درباره محصولات، سفارش‌ها، ارسال یا پیگیری درخواست، از راه‌های ارتباطی رسمی زیر استفاده کنید. فرم پیام آنلاین تا زمان اتصال به سامانه دریافت پیام، غیرفعال است.</p>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:0.75rem;">' +
+      '<a class="btn-emerald" href="mailto:info@golabatoonshopweb.ir?subject=%D9%BE%DB%8C%D8%A7%D9%85%20%D8%A8%D9%87%20%DA%AF%D9%84%D8%A7%D8%A8%D8%AA%D9%88%D9%86%20%D8%B4%D8%A7%D9%BE">ارسال ایمیل</a>' +
+      '<a class="btn-outline-gold" href="tel:' + STORE_PHONE.replace(/[^\d+]/g, '') + '">تماس تلفنی</a>' +
+      '</div></div></div></div>'
     );
+  }
+
+  function renderPolicyPage(type) {
+    var policies = {
+      terms: {
+        title: 'قوانین و مقررات خرید',
+        intro: 'لطفاً پیش از ثبت سفارش، شرایط زیر را مطالعه کنید. ثبت سفارش به معنی آگاهی از اطلاعات نمایش‌داده‌شده در سایت و پذیرش فرایند خرید است.',
+        sections: [
+          ['اطلاعات محصول و قیمت', 'مشخصات، تصویر، قیمت، وزن یا حجم و وضعیت موجودی هر کالا در صفحه همان محصول نمایش داده می‌شود. در صورت وجود مغایرت یا ابهام، پیش از نهایی‌کردن سفارش از پشتیبانی استعلام بگیرید.'],
+          ['ثبت و تأیید سفارش', 'پس از ثبت سفارش، اطلاعات سفارش برای بررسی و آماده‌سازی دریافت می‌شود. ثبت سفارش به‌تنهایی به معنی تأیید نهایی موجودی یا ارسال نیست؛ نتیجه بررسی و شماره سفارش از طریق اطلاعات تماس ثبت‌شده اطلاع‌رسانی خواهد شد.'],
+          ['پرداخت', 'روش پرداخت قابل استفاده باید در مرحله نهایی سفارش به‌صورت روشن نمایش داده شود. تا زمانی که درگاه پرداخت آنلاین به‌طور واقعی فعال نشده است، هیچ پیام یا تصویری نباید به‌عنوان پرداخت موفق نمایش داده شود.'],
+          ['مسئولیت اطلاعات', 'خریدار مسئول واردکردن نام، شماره تماس، نشانی و کدپستی صحیح است. در صورت اشتباه بودن اطلاعات، هماهنگی و تأخیر احتمالی در تحویل باید با پشتیبانی پیگیری شود.'],
+          ['پشتیبانی و اختلاف', 'برای پیگیری سفارش یا ثبت درخواست، از تلفن و ایمیل درج‌شده در صفحه تماس با ما استفاده کنید. حقوق مصرف‌کننده و تعهدات فروشنده تابع قوانین لازم‌الاجرای جمهوری اسلامی ایران است.']
+        ]
+      },
+      shipping: {
+        title: 'رویه ارسال سفارش',
+        intro: 'روش ارسال و هزینه مربوط به آن باید پیش از نهایی‌کردن سفارش برای خریدار روشن باشد.',
+        sections: [
+          ['روش ارسال', 'روش‌های قابل انتخاب در مرحله تسویه‌حساب نمایش داده می‌شوند. انتخاب روش ارسال به محدوده مقصد، نوع کالا و امکان ارائه خدمت بستگی دارد.'],
+          ['هزینه ارسال', 'هزینه ارسال بر اساس اطلاعات سبد خرید و تنظیمات فعال فروشگاه محاسبه می‌شود و باید پیش از ثبت نهایی سفارش در جمع مبلغ قابل پرداخت قابل مشاهده باشد.'],
+          ['زمان تحویل', 'زمان آماده‌سازی و تحویل ممکن است با توجه به مقصد، روش ارسال و شرایط شرکت حمل‌ونقل متفاوت باشد. اگر زمان تقریبی تحویل در مرحله سفارش نمایش داده نشده است، پیش از ثبت سفارش از پشتیبانی استعلام بگیرید.'],
+          ['تحویل سفارش', 'هنگام دریافت، سلامت بسته و تطابق اقلام را بررسی کنید. در صورت مشاهده آسیب ظاهری بسته یا مغایرت آشکار، موضوع را در اولین فرصت همراه با تصویر و شماره سفارش به پشتیبانی اطلاع دهید.'],
+          ['نشانی و اطلاعات تماس', 'ثبت نشانی کامل، کدپستی و شماره تماس در دسترس برای تحویل صحیح سفارش ضروری است.']
+        ]
+      },
+      returns: {
+        title: 'رویه بازگشت و رسیدگی به مغایرت کالا',
+        intro: 'سلامت و ایمنی مواد غذایی اهمیت ویژه دارد. درخواست‌های بازگشت یا جبران خسارت بر اساس نوع کالا، وضعیت بسته‌بندی و قوانین لازم‌الاجرا بررسی می‌شوند.',
+        sections: [
+          ['کالای آسیب‌دیده یا مغایر', 'اگر کالا آسیب‌دیده، ناقص، اشتباه یا برخلاف مشخصات اعلام‌شده دریافت شد، در اولین فرصت پس از تحویل، شماره سفارش و تصاویر واضح کالا و بسته‌بندی را برای پشتیبانی ارسال کنید.'],
+          ['محصولات خوراکی و بهداشتی', 'به دلیل ماهیت مواد غذایی، شرایط بازگشت کالای بازشده یا نگهداری‌شده خارج از شرایط توصیه‌شده ممکن است محدود باشد؛ با این حال این موضوع موجب سلب حقوق قانونی خریدار در موارد عیب، فساد، مغایرت یا تخلف فروشنده نمی‌شود.'],
+          ['نحوه بررسی درخواست', 'پس از دریافت درخواست، موضوع، تصاویر، زمان اعلام و وضعیت کالا بررسی می‌شود و نتیجه و روش جبران یا بازگشت، مطابق مقررات لازم‌الاجرا به خریدار اعلام خواهد شد.'],
+          ['لغو پیش از ارسال', 'برای درخواست لغو سفارش پیش از ارسال، هرچه سریع‌تر با پشتیبانی تماس بگیرید. امکان لغو به وضعیت آماده‌سازی و ارسال سفارش بستگی دارد.'],
+          ['راه ارتباطی', 'درخواست بازگشت یا گزارش مغایرت را با ذکر شماره سفارش از طریق info@golabatoonshopweb.ir یا تلفن درج‌شده در صفحه تماس با ما ثبت کنید.']
+        ]
+      },
+      privacy: {
+        title: 'حریم خصوصی و حفاظت از اطلاعات',
+        intro: 'گلابتون شاپ برای ثبت و پیگیری سفارش به بخشی از اطلاعات تماس و نشانی خریدار نیاز دارد و متعهد است از این اطلاعات در چارچوب اهداف اعلام‌شده استفاده کند.',
+        sections: [
+          ['اطلاعاتی که دریافت می‌شود', 'اطلاعاتی مانند نام، شماره تماس، نشانی، کدپستی، اقلام سفارش و اطلاعاتی که خریدار هنگام ارتباط با پشتیبانی ارائه می‌کند ممکن است برای ارائه خدمات دریافت و نگهداری شود.'],
+          ['هدف استفاده', 'این اطلاعات برای پردازش و ارسال سفارش، پاسخ‌گویی، پیگیری درخواست‌ها، مدیریت حساب و بهبود خدمات فروشگاه استفاده می‌شود.'],
+          ['اشتراک‌گذاری اطلاعات', 'اطلاعات مشتریان فروخته یا برای تبلیغات در اختیار اشخاص نامرتبط قرار نمی‌گیرد. ارائه اطلاعات به شرکت‌های حمل‌ونقل یا ارائه‌دهندگان خدمات فنی، فقط در حد ضرورت انجام خدمت و در چارچوب تعهدات قانونی امکان‌پذیر است.'],
+          ['نگهداری و امنیت', 'فروشگاه باید اقدامات فنی و مدیریتی متناسب برای جلوگیری از دسترسی، افشا، تغییر یا حذف غیرمجاز اطلاعات را به‌کار گیرد. با این حال هیچ سامانه‌ای در اینترنت مصونیت مطلق ندارد.'],
+          ['درخواست اصلاح اطلاعات', 'برای درخواست اصلاح اطلاعات تماس یا پیگیری موضوعات مرتبط با حریم خصوصی، از ایمیل info@golabatoonshopweb.ir یا شماره تلفن صفحه تماس با ما استفاده کنید.']
+        ]
+      }
+    };
+    var policy = policies[type];
+    if (!policy) return '';
+    var sectionsHtml = policy.sections.map(function (section, index) {
+      return '<section style="padding:1.25rem 0;border-bottom:1px solid rgba(213,165,46,0.28);">' +
+        '<h2 style="font-size:1.05rem;font-weight:700;color:#173D30;margin-bottom:0.5rem;">' + (index + 1) + '. ' + escapeHtml(section[0]) + '</h2>' +
+        '<p style="font-size:0.92rem;color:#60412E;line-height:2;">' + escapeHtml(section[1]) + '</p></section>';
+    }).join('');
+    return '<div class="bg-persian-ivory"><div class="container page-wrap" style="max-width:900px;">' +
+      '<div class="page-header-bar"><div><p class="eyebrow-gold">GOLABTOON SHOP</p><h1 class="heading-emerald">' + escapeHtml(policy.title) + '</h1>' +
+      '<p class="text-muted-walnut" style="font-size:0.9rem;line-height:1.9;margin-top:0.5rem;">' + escapeHtml(policy.intro) + '</p></div></div>' +
+      '<article class="surface-card surface-card--lg" style="line-height:2;">' + sectionsHtml +
+      '<p style="font-size:0.8rem;color:#765C49;margin-top:1.25rem;">آخرین بازبینی متن: ۴ آذر ۱۴۰۵. این متن باید پیش از درخواست اینماد با مشخصات واقعی کسب‌وکار و رویه عملی فروشگاه تطبیق داده شود.</p>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem;"><button type="button" class="btn-emerald" data-action="nav" data-page="contact">تماس با پشتیبانی</button><button type="button" class="btn-outline-gold" data-action="nav" data-page="shop">بازگشت به فروشگاه</button></div>' +
+      '</article></div></div>';
   }
 
   function renderFaqPage() {
@@ -3358,6 +3418,7 @@
     else if (state.page === 'about') root.innerHTML = renderAboutPage();
     else if (state.page === 'contact') root.innerHTML = renderContactPage();
     else if (state.page === 'faq') root.innerHTML = renderFaqPage();
+    else if (state.page === 'terms' || state.page === 'shipping' || state.page === 'returns' || state.page === 'privacy') root.innerHTML = renderPolicyPage(state.page);
     else root.innerHTML = renderHomePage();
   }
 
