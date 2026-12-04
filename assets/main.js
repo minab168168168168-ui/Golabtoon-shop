@@ -708,12 +708,19 @@
     wishlist: loadStorage(STORAGE_KEYS.wishlist, []),
     orders: loadStorage(STORAGE_KEYS.orders, []),
     addresses: loadStorage(STORAGE_KEYS.addresses, INITIAL_ADDRESSES),
-    profile: loadStorage(STORAGE_KEYS.profile, {
-      isAuthenticated: false,
-      fullName: 'مشتری گرامی گلابتون',
-      mobile: '09120000000',
-      email: 'hello@golabtoonshop.example',
-    }),
+    profile: (function () {
+      var savedProfile = loadStorage(STORAGE_KEYS.profile, {
+        isAuthenticated: false,
+        fullName: 'مشتری گرامی گلابتون',
+        mobile: '',
+        email: '',
+      });
+      savedProfile.isAuthenticated = false;
+      return savedProfile;
+    })(),
+    customerUsername: '',
+    authError: '',
+    authBusy: false,
 
     showAnnouncement: true,
     announcementIdx: 0,
@@ -2660,35 +2667,130 @@
     );
   }
 
+  function customerApi(path, method, body) {
+    var options = {
+      method: method || 'GET',
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    };
+    if (body !== undefined) {
+      options.headers['Content-Type'] = 'application/json';
+      options.body = JSON.stringify(body);
+    }
+    return fetch(STORE_API_BASE + path, options).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (data) {
+        if (!response.ok) throw new Error(data.error || 'ارتباط با حساب کاربری برقرار نشد.');
+        return data;
+      });
+    });
+  }
+
+  function getCustomerPasswordStrength(password) {
+    var checks = [
+      password.length >= 12,
+      /[a-z]/.test(password),
+      /[A-Z]/.test(password),
+      /[0-9]/.test(password),
+      /[^A-Za-z0-9\\s]/.test(password),
+    ];
+    var score = checks.filter(Boolean).length;
+    var common = ['Password123!', 'Password1234!', 'Qwerty123456!', 'Welcome12345!', 'Admin123456!', '123456789012!'];
+    if (common.indexOf(password) >= 0 || /^(.)\\1+$/.test(password)) score = 0;
+    return { score: score, valid: score === 5 && password.length <= 128 };
+  }
+
+  function mapCustomerOrders(orders) {
+    return (Array.isArray(orders) ? orders : []).map(function (order) {
+      return {
+        id: order.id,
+        orderNumber: order.orderNumber,
+        createdAt: order.createdAt,
+        status: order.status,
+        items: (Array.isArray(order.items) ? order.items : []).map(function (item) {
+          return {
+            name: item.title,
+            variantLabel: '',
+            quantity: item.quantity,
+            price: item.unitPrice,
+          };
+        }),
+        subtotal: order.totalAmount,
+        discount: 0,
+        shippingCost: 0,
+        total: order.totalAmount,
+        recipientName: '',
+        mobile: '',
+        addressSummary: '',
+        deliveryMethod: '',
+        paymentMethod: order.paymentStatus || '',
+      };
+    });
+  }
+
+  function applyCustomerSession(data) {
+    var customer = data && data.customer;
+    if (!customer) throw new Error('اطلاعات حساب از سرور دریافت نشد.');
+    state.profile = {
+      isAuthenticated: true,
+      fullName: customer.fullName || 'مشتری گلابتون',
+      mobile: customer.phone || '',
+      email: customer.email || '',
+    };
+    state.customerUsername = data.username || '';
+    state.orders = mapCustomerOrders(data.orders);
+    if (state.checkout) {
+      if (!state.checkout.fullName) state.checkout.fullName = state.profile.fullName;
+      if (!state.checkout.mobile) state.checkout.mobile = state.profile.mobile;
+    }
+    return data;
+  }
+
+  function restoreCustomerSession() {
+    return customerApi('/api/store/customer/me', 'GET')
+      .then(function (data) {
+        applyCustomerSession(data);
+        renderHeader();
+        if (state.page === 'account') renderMain();
+      })
+      .catch(function () {
+        state.profile.isAuthenticated = false;
+      });
+  }
+
   function renderAccountPage() {
     if (!state.profile.isAuthenticated) {
+      var isRegister = state.authMode === 'register';
       return (
         '<div class="bg-persian-ivory"><div class="container" style="max-width:28rem;padding-block:3.5rem 6rem;">' +
         '<div class="surface-card surface-card--lg" style="display:flex;flex-direction:column;gap:1.5rem;box-shadow:var(--shadow-sm);">' +
         '<div style="text-align:center;"><h1 class="heading-emerald">' +
-        (state.authMode === 'login' ? 'ورود به گلابتون شاپ' : 'ساخت حساب کاربری') +
-        '</h1><p class="text-muted-walnut" style="font-size:0.75rem;margin-top:0.35rem;">برای مشاهده سفارش‌ها، آدرس‌ها و علاقه‌مندی‌ها وارد شوید</p></div>' +
+        (isRegister ? 'ساخت حساب کاربری' : 'ورود به گلابتون شاپ') +
+        '</h1><p class="text-muted-walnut" style="font-size:0.75rem;margin-top:0.35rem;">برای مشاهده سفارش‌ها و مدیریت حساب خود وارد شوید</p></div>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;padding:0.25rem;border-radius:0.75rem;background-color:#F4E8D0;border:1px solid rgba(213,165,46,0.35);">' +
         '<button type="button" data-action="auth-mode" data-mode="login" style="padding-block:0.5rem;border-radius:0.5rem;font-size:0.75rem;font-weight:600;' +
-        (state.authMode === 'login' ? 'background-color:#173D30;color:#F4E8D0;' : 'color:#60412E;') +
+        (!isRegister ? 'background-color:#173D30;color:#F4E8D0;' : 'color:#60412E;') +
         '">ورود</button>' +
         '<button type="button" data-action="auth-mode" data-mode="register" style="padding-block:0.5rem;border-radius:0.5rem;font-size:0.75rem;font-weight:600;' +
-        (state.authMode === 'register' ? 'background-color:#173D30;color:#F4E8D0;' : 'color:#60412E;') +
-        '">ثبت‌نام</button>' +
-        '</div>' +
+        (isRegister ? 'background-color:#173D30;color:#F4E8D0;' : 'color:#60412E;') +
+        '">ثبت‌نام</button></div>' +
         '<form id="account-auth-form" style="display:flex;flex-direction:column;gap:1rem;">' +
-        (state.authMode === 'register'
-          ? '<div><label style="display:block;font-size:0.75rem;font-weight:600;color:#173D30;margin-bottom:0.35rem;">نام و نام خانوادگی</label>' +
-            '<input type="text" id="auth-name" placeholder="نام کامل شما" required class="field-input" /></div>'
+        (isRegister
+          ? '<div><label for="auth-name" style="display:block;font-size:0.75rem;font-weight:600;color:#173D30;margin-bottom:0.35rem;">نام و نام خانوادگی</label><input type="text" id="auth-name" autocomplete="name" placeholder="نام کامل شما" required maxlength="100" class="field-input" /></div>' +
+            '<div><label for="auth-phone" style="display:block;font-size:0.75rem;font-weight:600;color:#173D30;margin-bottom:0.35rem;">شماره موبایل</label><input type="tel" dir="ltr" id="auth-phone" autocomplete="tel" inputmode="tel" placeholder="09123456789" required class="field-input tabular-nums" style="text-align:right;" /></div>' +
+            '<div><label for="auth-email" style="display:block;font-size:0.75rem;font-weight:600;color:#173D30;margin-bottom:0.35rem;">ایمیل (اختیاری)</label><input type="email" dir="ltr" id="auth-email" autocomplete="email" placeholder="name@example.com" class="field-input" style="text-align:left;" /></div>'
           : '') +
-        '<div><label style="display:block;font-size:0.75rem;font-weight:600;color:#173D30;margin-bottom:0.35rem;">شماره موبایل</label>' +
-        '<input type="tel" dir="ltr" id="auth-mobile" placeholder="09123456789" required class="field-input tabular-nums" style="text-align:right;" /></div>' +
-        '<div><label style="display:block;font-size:0.75rem;font-weight:600;color:#173D30;margin-bottom:0.35rem;">رمز عبور</label>' +
-        '<input type="password" id="auth-password" placeholder="••••••••" required class="field-input" /></div>' +
-        '<button type="submit" class="btn-emerald" style="width:100%;">' +
-        (state.authMode === 'login' ? 'ورود به پنل کاربری' : 'تکمیل ثبت‌نام') +
-        '</button>' +
-        '</form></div></div></div>'
+        '<div><label for="auth-username" style="display:block;font-size:0.75rem;font-weight:600;color:#173D30;margin-bottom:0.35rem;">نام کاربری</label><input type="text" id="auth-username" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="نام کاربری انگلیسی" required minlength="3" maxlength="30" class="field-input" style="text-align:left;" /></div>' +
+        '<div><label for="auth-password" style="display:block;font-size:0.75rem;font-weight:600;color:#173D30;margin-bottom:0.35rem;">رمز عبور</label><div style="display:flex;gap:0.5rem;"><input type="password" id="auth-password" dir="ltr" autocomplete="' + (isRegister ? 'new-password' : 'current-password') + '" placeholder="' + (isRegister ? 'حداقل ۱۲ کاراکتر' : 'رمز عبور شما') + '" required maxlength="128" class="field-input" style="text-align:left;flex:1;" /><button type="button" data-action="toggle-auth-password" data-target="auth-password" class="field-input" style="width:auto;padding-inline:0.85rem;white-space:nowrap;">نمایش</button></div></div>' +
+        (isRegister
+          ? '<div style="display:flex;flex-direction:column;gap:0.35rem;"><div style="height:6px;border-radius:99px;background:#E7DDCB;overflow:hidden;"><div id="auth-password-meter-bar" style="height:100%;width:0%;background:#AD684F;transition:width .2s ease;"></div></div><p id="auth-password-meter-label" class="text-muted-walnut" style="font-size:0.7rem;">قدرت رمز عبور: هنوز وارد نشده</p><p style="font-size:0.68rem;color:#60412E;line-height:1.7;">رمز باید حداقل ۱۲ کاراکتر و شامل حروف بزرگ و کوچک انگلیسی، عدد و نماد باشد.</p></div>' +
+            '<div><label for="auth-confirm-password" style="display:block;font-size:0.75rem;font-weight:600;color:#173D30;margin-bottom:0.35rem;">تکرار رمز عبور</label><input type="password" id="auth-confirm-password" dir="ltr" autocomplete="new-password" placeholder="رمز را دوباره وارد کنید" required maxlength="128" class="field-input" style="text-align:left;" /></div>' +
+            '<p style="font-size:0.68rem;color:#806A50;line-height:1.8;">شماره موبایل فقط برای اطلاعات تماس ثبت می‌شود و در این نسخه تأیید پیامکی ندارد. برای حفاظت از سوابق، سفارش‌های قدیمی به‌صورت خودکار به حساب جدید متصل نمی‌شوند.</p>'
+          : '') +
+        (state.authError ? '<p class="form-error" role="alert">' + escapeHtml(state.authError) + '</p>' : '') +
+        '<button type="submit" class="btn-emerald" style="width:100%;"' + (state.authBusy ? ' disabled' : '') + '>' +
+        (state.authBusy ? 'در حال بررسی...' : (isRegister ? 'ساخت حساب کاربری' : 'ورود به حساب کاربری')) +
+        '</button></form></div></div></div>'
       );
     }
 
@@ -2791,7 +2893,8 @@
         '<div><label style="display:block;font-size:0.75rem;font-weight:600;color:#173D30;margin-bottom:0.35rem;">شماره موبایل</label>' +
         '<input type="tel" dir="ltr" id="prof-mobile" value="' +
         escapeHtml(state.profile.mobile) +
-        '" class="field-input tabular-nums" style="text-align:right;" /></div>' +
+        '" class="field-input tabular-nums" style="text-align:right;" readonly aria-readonly="true" /></div>' +
+        '<p style="font-size:0.68rem;color:#806A50;">شماره تماس در حال حاضر قابل تغییر نیست و تأییدشده محسوب نمی‌شود.</p>' +
         '<div><label style="display:block;font-size:0.75rem;font-weight:600;color:#173D30;margin-bottom:0.35rem;">ایمیل</label>' +
         '<input type="email" dir="ltr" id="prof-email" value="' +
         escapeHtml(state.profile.email) +
@@ -2885,7 +2988,7 @@
       '</h1>' +
       '<p class="tabular-nums" style="font-size:0.75rem;color:rgba(230,210,165,0.8);margin-top:4px;">' +
       escapeHtml(state.profile.mobile) +
-      '</p></div>' +
+      '</p><p style="font-size:0.68rem;color:rgba(230,210,165,0.7);margin-top:3px;">@' + escapeHtml(state.customerUsername) + '</p></div>' +
       '<nav style="display:flex;flex-direction:column;gap:0.375rem;">' +
       navTabs +
       '</nav>' +
@@ -3598,13 +3701,24 @@
       renderMain();
     } else if (action === 'auth-mode') {
       state.authMode = target.getAttribute('data-mode') || 'login';
+      state.authError = '';
       renderMain();
+    } else if (action === 'toggle-auth-password') {
+      var passwordTarget = document.getElementById(target.getAttribute('data-target'));
+      if (passwordTarget) {
+        passwordTarget.type = passwordTarget.type === 'password' ? 'text' : 'password';
+        target.textContent = passwordTarget.type === 'password' ? 'نمایش' : 'پنهان';
+      }
     } else if (action === 'account-tab') {
       state.accountTab = target.getAttribute('data-tab') || 'orders';
       renderMain();
     } else if (action === 'account-logout') {
+      customerApi('/api/store/customer/logout', 'POST').catch(function () {});
       state.profile.isAuthenticated = false;
-      saveStorage(STORAGE_KEYS.profile, state.profile);
+      state.customerUsername = '';
+      state.orders = [];
+      state.profile.fullName = 'مشتری گرامی گلابتون';
+      renderHeader();
       renderMain();
     } else if (action === 'toggle-order') {
       var oid = target.getAttribute('data-id');
@@ -3696,6 +3810,18 @@
       if (nt) state.checkout.notes = nt.value;
       renderMain();
     }
+  });
+
+  document.addEventListener('input', function (e) {
+    if (!e.target || e.target.id !== 'auth-password' || state.authMode !== 'register') return;
+    var meter = document.getElementById('auth-password-meter-bar');
+    var label = document.getElementById('auth-password-meter-label');
+    if (!meter || !label) return;
+    var result = getCustomerPasswordStrength(e.target.value);
+    var percent = result.score * 20;
+    meter.style.width = percent + '%';
+    meter.style.background = result.valid ? '#263F32' : (result.score >= 3 ? '#B69A64' : '#AD684F');
+    label.textContent = 'قدرت رمز عبور: ' + (result.valid ? 'قوی' : (result.score >= 3 ? 'متوسط' : 'ضعیف'));
   });
 
   document.addEventListener('submit', function (e) {
@@ -3830,6 +3956,7 @@
 
       fetch(STORE_API_BASE + '/api/store/orders', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(orderPayload),
       })
@@ -3871,10 +3998,9 @@
           state.discountCode = '';
           state.discountMsg = '';
           if (!state.profile.isAuthenticated) {
-            state.profile.isAuthenticated = true;
+            state.profile.isAuthenticated = false;
             state.profile.fullName = fn;
             state.profile.mobile = mb;
-            saveStorage(STORAGE_KEYS.profile, state.profile);
           }
           state.checkout.submitting = false;
           state.checkout.submitError = '';
@@ -3890,32 +4016,87 @@
         });
     } else if (form.id === 'account-auth-form') {
       e.preventDefault();
-      var nameInput = document.getElementById('auth-name');
-      var mobInput = document.getElementById('auth-mobile');
-      state.profile = {
-        isAuthenticated: true,
-        fullName:
-          state.authMode === 'register' && nameInput && nameInput.value.trim()
-            ? nameInput.value.trim()
-            : 'مشتری گرامی گلابتون',
-        mobile: mobInput && mobInput.value.trim() ? mobInput.value.trim() : '09120000000',
-        email: 'customer@golabtoonshop.example',
-      };
-      saveStorage(STORAGE_KEYS.profile, state.profile);
-      renderHeader();
+      if (state.authBusy) return;
+      var isRegister = state.authMode === 'register';
+      var usernameInput = document.getElementById('auth-username');
+      var passwordInput = document.getElementById('auth-password');
+      var usernameValue = usernameInput ? usernameInput.value.trim().toLowerCase() : '';
+      var passwordValue = passwordInput ? passwordInput.value : '';
+      var authPayload = { username: usernameValue, password: passwordValue };
+      var authPath = '/api/store/customer/login';
+
+      if (isRegister) {
+        var nameInput = document.getElementById('auth-name');
+        var phoneInput = document.getElementById('auth-phone');
+        var emailInput = document.getElementById('auth-email');
+        var confirmInput = document.getElementById('auth-confirm-password');
+        var strength = getCustomerPasswordStrength(passwordValue);
+        if (!nameInput || !nameInput.value.trim() || !phoneInput || !phoneInput.value.trim()) {
+          state.authError = 'نام و شماره موبایل را کامل وارد کنید.';
+          renderMain();
+          return;
+        }
+        if (!strength.valid) {
+          state.authError = 'رمز عبور هنوز شرایط امنیتی لازم را ندارد.';
+          renderMain();
+          return;
+        }
+        if (!confirmInput || confirmInput.value !== passwordValue) {
+          state.authError = 'تکرار رمز عبور با رمز اصلی یکسان نیست.';
+          renderMain();
+          return;
+        }
+        authPath = '/api/store/customer/register';
+        authPayload = {
+          fullName: nameInput.value.trim(),
+          username: usernameValue,
+          phone: phoneInput.value.trim(),
+          email: emailInput ? emailInput.value.trim() : '',
+          password: passwordValue,
+          confirmPassword: confirmInput.value,
+        };
+      }
+
+      state.authError = '';
+      state.authBusy = true;
       renderMain();
+      customerApi(authPath, 'POST', authPayload)
+        .then(function () {
+          return customerApi('/api/store/customer/me', 'GET');
+        })
+        .then(function (data) {
+          applyCustomerSession(data);
+          state.authError = '';
+          state.accountTab = 'orders';
+          renderHeader();
+          renderMain();
+          showToast(isRegister ? 'حساب کاربری شما با موفقیت ساخته شد.' : 'با موفقیت وارد حساب شدید.');
+        })
+        .catch(function (error) {
+          state.authError = error.message || 'ورود یا ثبت‌نام انجام نشد. دوباره تلاش کنید.';
+          renderMain();
+        })
+        .finally(function () {
+          state.authBusy = false;
+          if (!state.profile.isAuthenticated) renderMain();
+        });
     } else if (form.id === 'account-profile-form') {
       e.preventDefault();
-      state.profile.fullName = document.getElementById('prof-fullname').value.trim() || state.profile.fullName;
-      state.profile.mobile = document.getElementById('prof-mobile').value.trim() || state.profile.mobile;
-      state.profile.email = document.getElementById('prof-email').value.trim() || state.profile.email;
-      saveStorage(STORAGE_KEYS.profile, state.profile);
-      state.accountSavedNotice = 'تغییرات اطلاعات حساب ذخیره شد.';
-      renderMain();
-      window.setTimeout(function () {
-        state.accountSavedNotice = '';
-        if (state.page === 'account' && state.accountTab === 'profile') renderMain();
-      }, 2500);
+      customerApi('/api/store/customer/profile', 'PATCH', {
+        fullName: document.getElementById('prof-fullname').value.trim(),
+        email: document.getElementById('prof-email').value.trim(),
+      })
+        .then(function (data) {
+          state.profile.fullName = data.customer.fullName;
+          state.profile.email = data.customer.email || '';
+          state.accountSavedNotice = 'اطلاعات حساب در سرور ذخیره شد.';
+          renderHeader();
+          renderMain();
+        })
+        .catch(function (error) {
+          state.accountSavedNotice = error.message || 'ذخیره اطلاعات انجام نشد.';
+          renderMain();
+        });
     } else if (form.id === 'account-address-form') {
       e.preventDefault();
       var title = document.getElementById('addr-title').value.trim();
@@ -3985,4 +4166,5 @@
   parseHashRoute();
   renderAll();
   loadStoreCatalogFromApi();
+  restoreCustomerSession();
 })();
