@@ -1328,7 +1328,7 @@
       '<div class="footer-col-3">' +
       '<h3 style="font-size:0.875rem;font-weight:700;color:#D5A52E;margin-bottom:0.875rem;">ارتباط با ما</h3>' +
       '<ul style="list-style:none;display:flex;flex-direction:column;gap:0.75rem;font-size:0.875rem;color:rgba(230,210,165,0.9);">' +
-      '<li style="display:flex;align-items:flex-start;gap:0.625rem;"><span style="color:#D5A52E;margin-top:2px;">' + iconSvg('phone', 16) + '</span><span><span style="display:block;font-size:0.75rem;color:#D5A52E;">ادمین فروش</span><a class="tabular-nums" href="tel:' + STORE_PHONE.replace(/[^\d+]/g, '') + '">' + STORE_PHONE + '</a></span></li><li style="display:flex;align-items:flex-start;gap:0.625rem;"><span style="color:#D5A52E;">' + iconSvg('bag', 16) + '</span><span>فروشگاه آنلاین</span></li>' +
+      '<li style="display:flex;align-items:flex-start;gap:0.625rem;"><span style="color:#D5A52E;margin-top:2px;">' + iconSvg('phone', 16) + '</span><span><span style="display:block;font-size:0.75rem;color:#D5A52E;">پشتیبانی مشتریان</span><a class="tabular-nums" href="tel:' + STORE_PHONE.replace(/[^\d+]/g, '') + '">' + STORE_PHONE + '</a></span></li><li style="display:flex;align-items:flex-start;gap:0.625rem;"><span style="color:#D5A52E;">' + iconSvg('bag', 16) + '</span><span>فروشگاه آنلاین</span></li>' +
       '</ul>' +
       '<div style="padding-top:0.875rem;display:flex;flex-wrap:wrap;gap:0.5rem;font-size:0.75rem;color:rgba(230,210,165,0.75);">' +
       '<button type="button" data-action="nav" data-page="faq" style="text-decoration:underline;text-underline-offset:4px;">نحوه ثبت سفارش</button>' +
