@@ -3,20 +3,20 @@
    ========================================================================== */
 
 :root {
-  --royal-black: #100d0b;
-  --royal-emerald: #173d30;
-  --luxury-green: #286044;
-  --royal-gold: #d5a52e;
-  --muted-gold: #b88b37;
-  --rose-crimson: #b51f2a;
-  --muted-rose: #8f3038;
-  --persian-turquoise: #176d79;
-  --dark-teal: #153c3a;
-  --warm-ivory: #f4e8d0;
-  --persian-ivory: #f7efe0;
-  --card-ivory: #fbf6eb;
-  --soft-champagne: #e6d2a5;
-  --walnut: #60412e;
+  --royal-black: #211d18;
+  --royal-emerald: #263f32;
+  --luxury-green: #354f3d;
+  --royal-gold: #b69a64;
+  --muted-gold: #9e8658;
+  --rose-crimson: #ad684f;
+  --muted-rose: #875442;
+  --persian-turquoise: #68744b;
+  --dark-teal: #263f32;
+  --warm-ivory: #f8f4ea;
+  --persian-ivory: #f8f4ea;
+  --card-ivory: #fffdf7;
+  --soft-champagne: #eee5d4;
+  --walnut: #49382d;
 
   --font-sans: "Vazirmatn", Tahoma, Arial, sans-serif;
   --font-display: "Gulzar", "Vazirmatn", serif;
@@ -2369,3 +2369,56 @@ img {
   background: linear-gradient(to top, rgba(16, 13, 11, 0.9), rgba(23, 61, 48, 0.3), transparent);
 }
 
+
+
+/* ==========================================================================
+   Golabtoon refinement: accessible, calm premium interactions
+   ========================================================================== */
+:focus-visible {
+  outline: 2px solid var(--royal-gold);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+a,
+button,
+[role="button"],
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+img {
+  height: auto;
+}
+
+::selection {
+  background: var(--royal-emerald);
+  color: var(--warm-ivory);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (hover: none) {
+  .btn-gold:hover,
+  .btn-emerald:hover,
+  .btn-outline-gold:hover,
+  .btn-outline-emerald:hover {
+    transform: none;
+  }
+}
