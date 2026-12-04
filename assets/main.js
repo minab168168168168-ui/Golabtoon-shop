@@ -3077,7 +3077,7 @@
       '<div class="page-header-bar"><div><p class="eyebrow-gold">GOLABTOON SHOP</p><h1 class="heading-emerald">' + escapeHtml(policy.title) + '</h1>' +
       '<p class="text-muted-walnut" style="font-size:0.9rem;line-height:1.9;margin-top:0.5rem;">' + escapeHtml(policy.intro) + '</p></div></div>' +
       '<article class="surface-card surface-card--lg" style="line-height:2;">' + sectionsHtml +
-      '<p style="font-size:0.8rem;color:#765C49;margin-top:1.25rem;">آخرین بازبینی متن: ۴ آذر ۱۴۰۵. این متن باید پیش از درخواست اینماد با مشخصات واقعی کسب‌وکار و رویه عملی فروشگاه تطبیق داده شود.</p>' +
+      '<p style="font-size:0.8rem;color:#765C49;margin-top:1.25rem;">آخرین بازبینی متن: ۱۳ آذر ۱۴۰۵. این متن باید پیش از درخواست اینماد با مشخصات واقعی کسب‌وکار و رویه عملی فروشگاه تطبیق داده شود.</p>' +
       '<div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem;"><button type="button" class="btn-emerald" data-action="nav" data-page="contact">تماس با پشتیبانی</button><button type="button" class="btn-outline-gold" data-action="nav" data-page="shop">بازگشت به فروشگاه</button></div>' +
       '</article></div></div>';
   }
