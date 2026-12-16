@@ -1354,6 +1354,7 @@
       '<button type="button" data-action="nav" data-page="privacy" style="text-decoration:underline;text-underline-offset:4px;">حریم خصوصی</button>' +
       '</div>' +
       '</div>' +
+      '<p style="padding-top:1rem;margin-top:0.5rem;text-align:center;font-size:0.75rem;color:rgba(230,210,165,0.82);letter-spacing:0.01em;">طراح سایت: <span style="color:#D5A52E;font-weight:600;">مستر کیان</span></p>' +
       '</div>' +
       '</footer>';
   }
